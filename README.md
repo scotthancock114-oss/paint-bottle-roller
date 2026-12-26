@@ -16,7 +16,7 @@ The base is 232 × 180 mm, and the rubber feet add 6 mm to the height. The Ender
 
 ## What you need to buy
 
-**Filament and superglue.** It takes roughly 0.8, 1.0 or 1.2 kg of PETG for 1, 2 or 3 levels.
+**Filament and superglue.** It takes roughly 1.3, 1.6 or 2.0 kg of PETG for 1, 2 or 3 levels.
 
 | Salvaged from the Enders | Becomes |
 | --- | --- |

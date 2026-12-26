@@ -335,6 +335,7 @@ module crank_arm(s, phi) {
         }
         translate([50, 0, 0]) rotate([90,0,90]) rotate(s*90) d_bore(60);         // keyed on the crankshaft, so the arms sit 180 degrees apart
         xcyl(lift_x-25, lift_x, crank_r, 0, m5_clr, 32);
+        xcyl(lift_x-25, lift_x-16, crank_r, 0, 11, 48);                       // flat seat for the bolt head, clear of the bearing tower
     }
 }
 
@@ -650,7 +651,7 @@ module fit_test() {
 // Each part turned onto the bed (z = 0).
 module print_part(p) {
     if (p == "base") base();
-    else if (p == "base_lid") translate([0,0,-shell_h]) base_lid();
+    else if (p == "base_lid") translate([0,0,base_h]) rotate([180,0,0]) base_lid();   // top face down, so its pockets open upward
     else if (p == "crank_arm_cap") translate([0,0,lift_x-9]) rotate([0,90,0]) translate([0,-crank_y,-crank_z]) crank_arm(1, 90);
     else if (p == "crank_arm_drive") translate([0,0,lift_x-9]) rotate([0,-90,0]) translate([0,-crank_y,-crank_z]) crank_arm(-1, 90);
     else if (p == "crank_wheel") crank_wheel_local();
