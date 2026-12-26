@@ -11,7 +11,7 @@ Parametric OpenSCAD models of every printed part, with STLs ready to slice.
 
 ## Revision 10: built from old Enders
 
-![Level 1 with the base see-through: the Ender board, uprights, collars and belt grips](../render/inside-base.jpg)
+![Level 1 with the base see-through: the Ender board, uprights, collars and belt grips](../render/inside-base.png)
 
 | Part of the Ender | Used for |
 | --- | --- |
