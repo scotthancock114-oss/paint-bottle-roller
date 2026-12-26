@@ -121,6 +121,32 @@ Moving the revision 5 parts through a full rock cycle showed three clashes. This
 
 **Checks.** All 22 STLs are closed solids. With 3 levels, the moving parts were checked against each other, the belts, the rails, the lid and the base every 15° of crank angle, with the stop bar at both ends and the middle of its travel. Nothing overlaps, and the smallest gap between a deck and the rails is 0.5 mm. The gears turn through a full tooth without interference, with about 0.5 mm of backlash. Nothing has been test printed. Print `roller_gear` and `belt_gear` first and check that they mesh freely.
 
+## Revision 7: one motor for rocking and rolling
+
+![The drive from the back, with the base and covers see-through](rev7_drive.jpg)
+
+One motor, fixed in the base, now does both jobs. The roll motor on level 1, its bracket and its moving cable are gone.
+
+| Step | Parts | Ratio |
+| --- | --- | --- |
+| Motor to jackshaft | 20T to 32T, GT2 150 mm loop | 1.6 : 1 |
+| Jackshaft to crankshaft (rocking) | one-start worm to 18T wheel | 18 : 1 |
+| Jackshaft to level 1 (rolling) | 20T to 36T, GT2 274 mm loop | 1.8 : 1 |
+| Along the level 1 deck | 36T to 36T, GT2 380 mm loop | 1 : 1 |
+
+That makes one rock for every 10 roller turns, and 28.8 motor turns per rock.
+
+- **Why the belt from the base works:** each level tilts around the middle of the line between its deck pins, so a pulley there hardly moves. With the pulley 2 mm toward the cap end, the distance to the jackshaft changes by only ±0.15 mm over a full rock.
+- `jack_worm` is the worm and the 32T pulley in one piece, on a 5 mm rod in two 625ZZ bearings. An Ender 20T pulley on the back end of the rod drives the belt up.
+- `crank_wheel` replaces `pulley_60T` on the crankshaft. The worm's lead angle is 5.3°, so the levels shouldn't be able to turn it backwards.
+- `tilt_pulley` has two 36T rings and turns on two 625ZZ bearings on a fixed M5 bolt in the back wall of the deck. The bolt's slot tensions the belt from the base.
+- `pulley_36T` goes on the back end of the level 1 cross shaft. A 625ZZ on a second M5 bolt presses on the 380 mm belt to tension it. `spacers` has the two small spacers these bolts need.
+- `drive_box_L1` replaces `motor_bracket` and the level 1 drive box. It runs behind the corner rail and holds a third cross-shaft bearing. Every build now needs it, including a single level.
+- **Deck:** two pads on the back wall take the M5 bolts. Every deck has them, so all decks are the same part, but only level 1 uses them. The centre stop bar's back screw moved 12 mm so that the tilt pulley doesn't cover it.
+- **Base:** the motor sits at the back right and the circuit board at the front left. The DC jack moved to the left of the back wall.
+
+**Checks.** All 26 STLs are closed solids. With 3 levels, the moving parts, belts, bolts, motor and electronics were checked against each other every 15° of crank angle, with the drive stop bar at both ends and the middle of its travel. Nothing overlaps. The worm and wheel turn through a full tooth without interference. The belt from the base clears its slot in the lid by 1.3 mm. Nothing has been test printed.
+
 ## Print list
 
 PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every part fits a 256 × 256 mm bed (the largest is the 250 × 160 mm base shell). No part needs supports.
@@ -130,17 +156,21 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | STL | Qty | Notes |
 | --- | --- | --- |
 | `fit_test` | 1 | Print first. Bearing seats at −0.1/0/+0.1/+0.2 mm (1 to 4 notches), 5.0 to 5.3 mm rod holes, M4 and M3 holes, an M3 nut trap, a short ribbed rail with a lifter stub to check the sliding fit, and the yoke-slot coupon (`fit_yoke`) |
-| `base_shell` | 1 | Floor down. Crank towers, rock-motor plate, PCB standoffs, endstop post, four foot pockets, and the display ribbon slot and MIX button hole in the front wall |
+| `base_shell` | 1 | Floor down. Crank towers, jackshaft posts, motor plate, PCB standoffs, endstop post, four foot pockets, and the display ribbon slot and MIX button hole in the front wall |
 | `display_cradle` | 1 | Holds the Ender 3 display case on the front of the base. Prints on its mounting plate. Measure your display first (`disp_w`, `disp_h`, `disp_d`) |
 | `base_lid` | 1 | Flat, rail tongues up. Holds the four guard rails |
 | `crank_arm_cap` | 1 | +X arm with the home flag. 100 % infill |
 | `crank_arm_drive` | 1 | −X arm. 100 % infill |
 | `yoke_lifter_cap` | 1 | +X yoke beam with both level 1 lifters (108.5 mm, carry the caps-up bias). Lies flat on its outer face. 6 walls |
 | `yoke_lifter_drive` | 1 | −X yoke beam with both level 1 lifters (97 mm). 6 walls |
-| `pulley_60T` | 1 | Rock reduction pulley, 0.12 mm layers |
+| `crank_wheel` | 1 | 18T worm wheel on the crankshaft. Gear side down, 0.12 mm layers, 100 % infill |
+| `jack_worm` | 1 | Worm and 32T pulley. Stands on its hub, 0.12 mm layers, 100 % infill, with a brim |
+| `tilt_pulley` | 1 | Double 36T pulley on the level 1 deck, 0.12 mm layers |
+| `pulley_36T` | 1 | Back end of the level 1 cross shaft. Stands on its hub, 0.12 mm layers |
+| `spacers` | 1 | Two small spacers in one STL, 100 % infill |
 | `rail_L1` | 4 | First guard-rail segment (104 mm), standing upright on its 28 × 20 mm footprint |
 | `lid_frame` | 1 | Sits on the top rail tongues |
-| `motor_bracket` | 1 | Roll motor on the level 1 deck. Prints top face down |
+| `drive_box_L1` | 1 | Level 1 drive box: cross-shaft bearings and cover, 137 mm long. Prints roof down |
 
 ### Per level (print once for each level)
 
@@ -151,14 +181,14 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | `stop_bar_centre` | 1 | Centre stop between the two bottles in each valley, slides 12 mm |
 | `roller_drive` | 4 | Drive half of each roller: 12 mm core with three bottle O-ring grooves and the drive O-ring collar (G1, G2, M3 grub). 118.5 mm, standing on the core end. Use a brim |
 | `roller_cap` | 4 | Cap half of each roller: 12 mm core with three bottle O-ring grooves and the end spacer. 108.5 mm, standing on the core end. Use a brim |
-| `roller_gear` | 1 | Bevel gear and motor-belt pulley on roller 2. Stands on its hub, 0.12 mm layers, 100 % infill |
-| `belt_gear` | 1 | Bevel gear and two belt pulleys on the cross shaft. Stands on its pulley end, 0.12 mm layers, 100 % infill. Not needed for a single level |
-| `drive_box` | 1 | Cross-shaft bearings and cover. Prints roof down. Not needed for a single level |
+| `roller_gear` | 1 | Bevel gear on roller 2. Stands on its hub, 0.12 mm layers, 100 % infill |
+| `belt_gear` | 1 | Bevel gear and two belt pulleys on the cross shaft. Stands on its pulley end, 0.12 mm layers, 100 % infill |
 
-### Extra parts for levels 2 and 3
+### Extra parts for each of levels 2 and 3
 
 | STL | Qty | Notes |
 | --- | --- | --- |
+| `drive_box` | 1 | Cross-shaft bearings and cover. Prints roof down |
 | `rail` | 4 | 90 mm guard-rail segment |
 | `lifter` | 4 | 90 mm lifter segment with a lap joint and slotted holes for belt tension. 6 walls |
 
@@ -167,22 +197,27 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | Item | Where | Qty |
 | --- | --- | --- |
 | 5 mm rod, 240 mm | Rollers 1, 3, 4 | 3 per level |
-| 5 mm rod, 270 mm | Roller 2 (carries `roller_gear`) | 1 per level |
-| 5 mm rod, 65 mm | Cross shaft (stacks of 2 or 3) | 1 per level |
+| 5 mm rod, 266 mm | Roller 2 (carries `roller_gear`) | 1 per level |
+| 5 mm rod, 153 mm | Level 1 cross shaft | 1 |
+| 5 mm rod, 65 mm | Cross shaft, levels 2 and 3 | 1 per added level |
+| 5 mm rod, 95 mm | Jackshaft | 1 |
 | 5 mm rod, 202 mm | Crankshaft | 1 |
-| 625ZZ (or MR105ZZ) | 8 per level + 2 per level for the cross shaft, 2 crankshaft, 2 crank pins | |
+| 625ZZ (or MR105ZZ) | 8 per level + 2 per level for the cross shaft, 2 crankshaft, 2 crank pins, 2 jackshaft, 2 tilt pulley, 1 belt tensioner, 1 back end of the level 1 cross shaft | 10 per level + 10 |
 | M5 × 20 bolt + nut + 2 washers | Crank pins | 2 |
+| M5 × 40 hex-head bolt + locknut | Tilt pulley and belt tensioner | 2 |
 | M4 × 20 SHCS + nut | Deck pins | 4 per level |
-| M3 grub screw + nut | Collars, pulleys, crank arms | 4 per level + 1 per level (`roller_gear`) + 3 |
+| M3 grub screw + nut | Collars, pulleys, crank arms | 4 per level + 1 per level (`roller_gear`) + 5 |
 | M3 × 6 grub screw | `belt_gear`, threads into the plastic | 1 per level |
 | M3 countersunk × 8 to 12 | Lifter laps, lid | 8 per lap joint + 6 |
 | M3 × 30 + nut | Rail stacking joints (cross bolts) | 4 per level + 4 |
 | M3 × 30 | Stop bars, front (up from under the deck) | 2 per level |
-| M3 × 8 to 16 | Stop bars (back), bracket, drive box (4 per level), PCB, display cradle (2) | ~18 + 4 per level |
+| M3 × 8 to 16 | Stop bars (back), motor, drive box (4 per level, 3 more on level 1), PCB, display cradle (2) | ~18 + 4 per level |
 | Bambu X1C rubber feet, 28 × 9 mm | Base floor pockets | 4 (owned) |
 | 74HCT125 + 10-pin IDC socket or the Ender ribbon | Ender 3 display | 1 |
-| GT2 6 mm closed loop, 158 mm | Rock drive (motor 20T to 60T) | 1 |
-| GT2 6 mm closed loop, 158 mm | Roll motor 20T to roller 2 (level 1) | 1 |
+| GT2 6 mm closed loop, 150 mm | Motor to jackshaft | 1 |
+| GT2 6 mm closed loop, 274 mm | Jackshaft to the level 1 tilt pulley | 1 |
+| GT2 6 mm closed loop, 380 mm | Tilt pulley to the level 1 cross shaft | 1 |
+| GT2 20T pulley, 5 mm bore, 16 mm long | Motor and jackshaft (both from the Ender) | 2 |
 | GT2 6 mm closed loop, 220 mm | Cross shaft to cross shaft between levels | 1 per added level |
 | NBR O-ring 10 × 3 mm | Bottle rings on the roller cores | 24 per level |
 | NBR O-ring 28 × 3 mm | Roller chain | 3 per level |
@@ -195,16 +230,20 @@ Turning the concept into parts moved some numbers. Everything is a parameter, so
 - **Rock clearance is 32 mm** (was 20). With the 3° caps-up bias and the deck ends reaching past the lifters, the −X end of level 1 drops about 30 mm at the bottom of its stroke, not 19. Heights to the top of the lid frame are now about 180 / 270 / 360 mm for 1 / 2 / 3 levels.
 - **The caps-up bias is split ±5.8 mm** (the +X lifters are 11.5 mm longer than the −X ones). The doc's "+X pair 5.8 mm longer" gives only 1.5°; this gives the intended 3°.
 - **Deck is 244 mm long** (was 228) so two 92 mm bottles, the drive collars and three domed stops fit with about 3.7 mm spare per bottle. It still fits the bed.
-- **The roll motor drives roller 2 through a GT2 158 mm loop** instead of a shaft coupler. The coupler, the V1 pulley and the motor shaft didn't fit in line. The belt version is shorter and uses the second Ender 20T pulley and a $1 belt. Overall length with the motor is about 320 mm.
-- **The GT2 20T pulleys on each level are printed as part of the two gears** (`roller_gear` and `belt_gear`), saving about $2 per level.
-- **The rock drive uses a GT2 158 mm loop** (was 200) so the rock motor fits inside the base, and the crankshaft is 5 mm rod in 625ZZ, matching the low-cost BOM (the assembly steps still said 8 mm / 608ZZ).
+- **One motor in the base drives everything** (revision 7). The doc's separate roll and rock motors are gone.
+- **The GT2 20T pulleys between levels are printed as part of `belt_gear`**, saving about $2 per level. The crankshaft is 5 mm rod in 625ZZ, matching the low-cost BOM.
 - **The deck pins sit 32 mm above the deck floor**, above the rollers, in bosses on the end plates.
 
 ## Assembly notes
 
 - The crank arms are set exactly 180° apart with their grub screws. File a small flat on the shaft for each grub.
 - Lifter segments overlap by 20 mm. The upper segment has slotted holes: slide it up until the GT2 belt between levels is snug, then tighten the countersunk M3s.
-- **Cross shaft (stacks of 2 or 3):** fit `roller_gear` to roller 2. Press two bearings into the drive box from inside and bolt the box to the end plate. Pass the belt for the level above down through the roof slot and round its pulley on `belt_gear` (V1 for level 1 to 2, V2 for level 2 to 3). Bring `belt_gear` up from below into mesh and push the 65 mm rod through from outside. Slide `belt_gear` until the teeth mesh with a little play, then tighten both grubs.
+- **Jackshaft:** press its bearings into the two posts from inside. Loop the 150 mm belt round the 32T pulley on `jack_worm`, hold the part between the posts, and push the 95 mm rod in through the hole in the back wall. Pick up the Ender 20T pulley (toothed end to the back) with the 274 mm belt on it as the rod goes through. Tighten both grubs and slide the motor to tension the 150 mm belt.
+- **Crank wheel:** put `crank_wheel` over the worm and push the crankshaft through the towers and the wheel. Centre the wheel over the worm, tighten its grub, and grease the teeth.
+- **Belt up to level 1:** feed the 274 mm loop up through its slot as the base lid goes on.
+- **Tilt pulley (level 1):** put an M5 × 40 bolt through the pad on the deck's back wall from inside the tray, with its hex head in the slot. Add a washer, a bearing, the long thin spacer, the second bearing, a washer and a locknut, with `tilt_pulley` round them. Hang the 274 mm belt on the front ring and the 380 mm belt on the back ring. Lift the bolt until the 274 mm belt is snug, then tighten.
+- **Belt tensioner (level 1):** the second bolt goes through the lower pad with a washer, the stepped spacer and a bearing. Push the bearing up against the 380 mm belt until it is snug, then tighten.
+- **Cross shaft:** on level 1, use `drive_box_L1` and the 153 mm rod, press the third bearing in from the back, and fit `pulley_36T` behind it. Then, on every level, fit `roller_gear` to roller 2. Press two bearings into the drive box from inside and bolt the box to the end plate. Pass the belt for the level above down through the roof slot and round its pulley on `belt_gear` (V1 for level 1 to 2, V2 for level 2 to 3). Bring `belt_gear` up from below into mesh and push the rod through from outside. Slide `belt_gear` until the teeth mesh with a little play, then tighten both grubs.
 - Rails stack with a tongue in a notch and one M3 × 30 bolt across each joint. The lid frame just sits on the top tongues.
 - Fit the rollers before the stop bars. Press the 8 bearings into the end-plate seats from inside the tray, roll the 10 × 3 O-rings into the core grooves, lay each roller's two halves in place (drive half at −X), then push the rod in from outside through the −X bearing, both halves and the +X bearing. Tighten the collar grub, then fit the stop bars: back screw through the wall slot, front M3 × 30 up through the post slot. Set them against a bottle and tighten.
 - The yoke + lifter U drops in from above through the lid slots. Fit the crank-pin bearing in its slot and push the M5 bolt through the crank arm.
