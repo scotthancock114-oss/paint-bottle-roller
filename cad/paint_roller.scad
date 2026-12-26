@@ -1,18 +1,19 @@
-// Paint Bottle Roller - printed parts (parametric OpenSCAD), revision 9
+// Paint Bottle Roller - printed parts (parametric OpenSCAD), revision 10
 //
 // One motor turns one upright shaft through a pair of gears. A worm at the bottom
 // of the shaft turns the crankshaft (rocking), and a worm at each level turns
 // roller 4, which small gears link to rollers 3 and 2 (rolling). No belts.
 //
-// Revision 9 is the shortest-shopping-list version. The roller rods, crankshaft,
-// deck pins and gears are all printed. Rods and pins print lying down with a flat
-// on the bed, so their layers run lengthwise (strong), and that flat also keys the
-// parts that sit on them, so they need no grub screws. The bottle stops are posts
-// on the deck, and two frames that slide in the corners of the base carry the
-// decks, so there are no guide rails.
+// Revision 10 is built from old Ender 3 printers. Their 2020 extrusion makes the four
+// uprights, strips of their belt are the grips on the rollers, and an unmodified
+// Ender board, supply and display run it. The roller rods, crankshaft and gears are
+// printed. Rods print lying down with a flat on the bed, so their layers run
+// lengthwise (strong), and that flat also keys the parts that sit on them. Two
+// frames slide in the corners of the base and hold the uprights, and the decks hang
+// on collars clamped to the uprights.
 //
 // Designed for FDM: thick solid sections, wide flat faces on the bed, 45 degree
-// chamfers and gussets, no supports. Largest part 224 x 164 mm (256 mm bed).
+// chamfers and gussets, no supports. Largest part 232 x 180 mm (256 mm bed).
 //
 // Every part is modelled in its assembled position in one global frame, and
 // print_part() turns it onto the print bed.
@@ -32,9 +33,14 @@ fit_hole  = 0.2;        // clearance on the lead screw and the motor shaft
 rod_d     = 7.9;        // printed 8 mm rods: the size that slides into a 608's bore
 fit_d     = 0.25;       // clearance of the keyed bores on printed rods
 fit_grip  = 0.05;       // the last 6 mm of roller_right's bore: grips the rod so it can't walk out
-pin_d     = 6;          // printed deck pins and idler axles
+pin_d     = 6;          // printed idler axles
 pin_clr   = 6.3;
-fit_slide = 0.3;        // gap each side between a frame's leg and the base's corner guide
+piv_d     = 7;          // pivot on a collar, and its hole in the deck
+piv_clr   = 7.4;
+ext       = 20;         // 2020 extrusion
+fit_ext   = 0.3;        // clearance on it, total
+m4_tap    = 3.5;        // hole for M4 screws threading into plastic
+fit_slide = 0.3;        // gap each side between a frame's socket and the base's corner guide
 fit_yoke  = 0.2;        // gap over the crank-pin bearing in the yoke slot
 m3_tap    = 2.6;        // hole for M3 screws threading into plastic
 m3_clr    = 3.4;
@@ -60,7 +66,7 @@ shaft_bore = 8 + fit_hole;             // on the lead screw
 // Deck (one level). Its length follows the bottle length.
 hy = 57.5;  deck_floor = 3;  end_t = 8;
 roller_z  = 14;                        // roller centres above the deck underside
-roller_d  = 16;                        // over the 12 x 2 mm O-rings
+roller_d  = 16;                        // over the belt strips
 roller_ys = [-43.5, -14.5, 14.5, 43.5];
 valley_ys = [-29, 0, 29];
 bottle_z  = roller_z + sqrt(pow((bottle_d + roller_d)/2, 2) - pow(29/2, 2));  // 29.2
@@ -69,18 +75,19 @@ post_t = 8;                            // stop posts, along X
 x_in = ceil(post_t/2 + 2*dome_h + 1 + bottle_l);   // 101: 0.5 mm of play at each end of a bottle
 hx   = x_in + end_t;                   // 109
 rod_l = 2*hx - 2;                      // roller rods, 216
-ring_x = [-85, -50, 20, 55];           // O-rings: two under each bottle's straight part
+ring_x = [-85, -50, 20, 55];           // belt grips: two under each bottle's straight part
 plate_top = 39;  wall_h = 24;  lip_h = 10;
 boss_x0 = hx - 21;  boss_y0 = 49;  boss_z0 = 24;   // deck-pin bosses
 pin_dz = 32;                           // deck pin height above the deck underside
 
-// Frames, stack
-lift_x  = hx - 12;                     // 97: frame legs and deck pins
-lift_y  = 58;                          // inner face of the legs
-lifter_w = 16;  lifter_t = 12;
+// Frames, uprights, stack
+lift_x  = hx - 12;                     // 97: uprights and deck pivots
+lift_y  = 58;                          // inner face of the sockets and collars
+sock_w  = 3.2;                         // their wall
+sock    = ext + fit_ext + 2*sock_w;    // 26.7 outside
+ext_y   = lift_y + sock/2;             // 71.35: centre of the uprights
 pitch   = 90;                          // level spacing
-seg_pin = 66;                          // pin height inside a level 3 lifter
-lap     = 20;                          // lap joint, frame to level 3 lifter
+collar_h = 12;  piv_z = piv_d/2*cos(45);   // pivot height above the collar's flat bottom
 crank_l = 2*(lift_x - 9);              // crankshaft, 176
 crank_r = 17;                          // +/-17 mm at each end = +/-9.9 degrees
 bias_deg = 3;                          // caps-up bias at mid stroke
@@ -88,20 +95,20 @@ bias    = lift_x * tan(bias_deg);
 rock_clear = 30;                       // base top to the level 1 deck at mid stroke
 
 // Base
-base_l = 2*(hx + 3);  base_w = 160;  base_h = 62;   // 224 x 164: the back wall is 4 mm further out
+base_l = 2*(hx + 7);  base_w = 180;  base_h = 62;   // 232 x 180
 lid_t  = 6;    shell_h = base_h - lid_t;
 wall   = 4;    floor_t = 3;
-hb = base_l/2; wb = base_w/2;  wk = wb + 4;   // front wall at -wb, back wall at +wk
+hb = base_l/2; wb = base_w/2;
 crank_z = 35;
 tower_x = lift_x - 26;                 // crankshaft bearing towers
 beam_h  = 24.5;                        // yoke beam height
 beam_top = crank_z + beam_h/2;
 slot_h  = brg_od + fit_yoke;
 pin1    = base_h + rock_clear + pin_dz;   // 124: level 1 deck pins at mid stroke
-back_y0 = lift_y + lifter_t + fit_slide;  // corner guides
-fl_in   = lifter_w/2 + fit_slide;
-fl_out  = fl_in + 6;
-guide_top = 110;
+back_y0 = lift_y + sock + fit_slide;      // corner guides
+fl_in   = sock/2 + fit_slide;
+fl_out  = fl_in + 5.3;
+guide_top = 90;
 
 // Drive
 //   motor 33T -> 35T on the shaft
@@ -238,24 +245,24 @@ module d_bore(h, d=rod_d) translate([0,0,-1]) linear_extrude(h+2) d_shape(d, fit
 module d_rod(d, len) rotate([90,0,90]) linear_extrude(len) d_shape(d);   // along +X, flat down
 
 // =================================================================== BASE
-pcb = [-55, 35, -72, -2];              // 90 x 70 mm for the electronics
-usb_x = -30;                           // USB slot in the front wall
-jack_x = -50;                          // DC jack in the back wall
-mix_button = false;                    // true adds a 12 mm hole for a MIX button in the front wall
+pcb = [-61, 61, -84, 3];               // 122 x 87 mm bay for the control board, on board_plate
+port = [-50, 50, 9, 29];               // opening in the front wall: SD card, USB, display cable, air
+jack_x = -50;                          // supply cable (XT60 plug) through the back wall
+mix_button = false;                    // true adds a 12 mm hole for a push button (ESP32 version only)
 mix_x = 60;
 feet = [[72, 60], [72, -60], [-72, 60], [-72, -60]];
 lid_x = 75;                            // the lid stops short of the cranks
-lid_posts = [[-62,-71.5],[62,-71.5],[-62,75.5],[62,75.5]];
+lid_posts = [[-62,-81.5],[62,-81.5],[-62,81.5],[62,81.5]];
 sw_z = [brg_lo + b608[1] + 0.2, brg_hi - 0.1];  sw_grub_z = 21.7;   // shaft_worm's ends, and its grub screws
 
 module base() difference() {
     union() {
         difference() {
-            crbox(-hb, hb, -wb, wk, 0, base_h, 6, 1.5, 1);
-            rbox(-hb+wall, hb-wall, -wb+wall, wk-wall, floor_t, base_h+1, 3);
+            crbox(-hb, hb, -wb, wb, 0, base_h, 6, 1.5, 1);
+            rbox(-hb+wall, hb-wall, -wb+wall, wb-wall, floor_t, base_h+1, 3);
         }
         for (mx = [0,1], my = [0,1]) mirror([mx,0,0]) mirror([0,my,0]) difference() {   // corner guides
-            crbox(lift_x-fl_out, hb, lift_y+2, my ? wb : wk, 0, guide_top, 3, 0, 1);
+            crbox(lift_x-fl_out, hb, lift_y+2, wb, 0, guide_top, 3, 0, 1);
             box(lift_x-fl_in, lift_x+fl_in, 0, back_y0, floor_t, guide_top+1);
         }
         for (s = [-1,1]) hull() {                                          // crank towers
@@ -266,7 +273,7 @@ module base() difference() {
         for (a = [-1,1], b = [-1,1]) translate([motor_xy[0]+a*15.5, motor_xy[1]+b*15.5, 0]) {   // motor posts
             cylinder(d=7, h=motor_z);  cylinder(d1=12.5, d2=7, h=7.5);
         }
-        for (x = [pcb[0]+2, pcb[1]-2], y = [pcb[2]+2, pcb[3]-2]) zcyl(x, y, 0, floor_t+5, 8);
+        for (x = [pcb[0]+3, pcb[1]-3], y = [pcb[2]+3, pcb[3]-3]) zcyl(x, y, 0, floor_t+3, 8);
         hull() {                                                           // home switch post
             box(lift_x-28, lift_x-22, crank_y-44, crank_y-30, 0, 48);
             box(lift_x-28, lift_x-22, crank_y-48, crank_y-26, 0, 4);
@@ -274,14 +281,13 @@ module base() difference() {
         for (p = feet) zcyl(p[0], p[1], 0, foot_pocket + 2, foot_d + 5, 96);
         for (p = lid_posts) hull() {                                       // hang off the walls, off the floor
             box(p[0]-4, p[0]+4, p[1] - (p[1] < 0 ? 5 : 4.5), p[1] + (p[1] < 0 ? 4.5 : 5), 30, shell_h);
-            box(p[0]-4, p[0]+4, p[1] < 0 ? -wb+wall+0.1 : wk-wall-0.1, p[1] < 0 ? -wb+wall-0.5 : wk-wall+0.5, 19, 31);
+            box(p[0]-4, p[0]+4, p[1] < 0 ? -wb+wall+0.1 : wb-wall-0.1, p[1] < 0 ? -wb+wall-0.5 : wb-wall+0.5, 19, 31);
         }
     }
     for (s = [-1,1]) {
         xcyl(s*(tower_x-5), s*(tower_x+5), crank_y, crank_z, 10);
         xcyl(s*(tower_x+4.1), s*(tower_x+4-b608[1]-0.1), crank_y, crank_z, b608[0]+fit_brg);
-        box(s*(lift_x-9), s*(lift_x+9), 50, 60, floor_t, 10);
-        box(s*(lift_x-9), s*(lift_x+9), -60, -50, floor_t, 10);
+        for (b = [-1,1]) box(s*(lift_x-fl_in), s*(lift_x+fl_in), b*50, b*(lift_y+3), floor_t, 10);
     }
     translate([shaft[0], shaft[1], brg_lo]) cylinder(d=b608[0]+fit_brg, h=20);
     for (a = [-1,1], b = [-1,1]) {                                         // motor screws, M3 x 20 from below
@@ -289,18 +295,19 @@ module base() difference() {
         zcyl(motor_xy[0]+a*15.5, motor_xy[1]+b*15.5, -1, 3, 6.5, 24);
     }
     zcyl(motor_xy[0], motor_xy[1], -1, floor_t+1, 16);
-    for (x = [pcb[0]+2, pcb[1]-2], y = [pcb[2]+2, pcb[3]-2]) zcyl(x, y, 1, 20, m3_tap, 24);
+    for (x = [pcb[0]+3, pcb[1]-3], y = [pcb[2]+3, pcb[3]-3]) zcyl(x, y, 1, 20, m3_tap, 24);
     if (mix_button) ycyl(mix_x, -wb-1, -wb+wall+1, 30, 12.3);
     for (p = feet) zcyl(p[0], p[1], -1, foot_pocket, foot_d + 0.6, 96);
-    box(usb_x-6, usb_x+6, -wb-1, -wb+wall+1, 8, 16);
-    ycyl(jack_x, wb-1, wk+1, 22, 11.2);
-    ycyl(shaft[0], wb-1, wk+1, sw_grub_z, 8);
+    for (x = [port[0], 2]) translate([x, -wb-1, 0]) rotate([90,0,0]) mirror([0,0,1]) linear_extrude(wall+2)   // two windows, 30 mm bridges
+        polygon([[0,port[2]], [48,port[2]], [48,port[3]], [39,port[3]+9], [9,port[3]+9], [0,port[3]]]);
+    box(jack_x-10, jack_x+10, wb-wall-1, wb+1, 16, 27);
+    ycyl(shaft[0], wb-wall-1, wb+1, sw_grub_z, 8);
     for (z = [34, 42]) hull() for (y = [crank_y-42, crank_y-32]) xcyl(lift_x-29, lift_x-21, y, z, 3.2, 24);
     for (p = lid_posts) zcyl(p[0], p[1], shell_h-14, shell_h+1, m3_tap, 24);
 }
 
 module base_lid() difference() {
-    crbox(-lid_x, lid_x-0.5, -wb+wall+0.4, wk-wall-0.4, shell_h, base_h, 3, 0.4, 1);
+    crbox(-lid_x, lid_x-0.5, -wb+wall+0.4, wb-wall-0.4, shell_h, base_h, 3, 0.4, 1);
 
     translate([shaft[0], shaft[1], shell_h-1]) cylinder(d=b608[0]+fit_brg, h=brg_hi+b608[1]-shell_h+1);
     zcyl(shaft[0], shaft[1], shell_h, base_h+1, 12);
@@ -310,7 +317,7 @@ module base_lid() difference() {
         translate([p[0], p[1], base_h-1.8]) cylinder(d1=m3_clr, d2=6.6, h=1.81, $fn=24);
     }
     // corner guides
-    for (mx = [0,1], my = [0,1]) mirror([mx,0,0]) mirror([0,my,0]) box(lift_x-fl_out-0.5, 120, lift_y+0.5, 90, 0, 100);
+    for (mx = [0,1], my = [0,1]) mirror([mx,0,0]) mirror([0,my,0]) box(lift_x-fl_out-0.5, 130, lift_y+0.5, 100, 0, 100);
 }
 
 // Crank arm, +X (with home flag) or -X. phi = crank angle of this arm's pin.
@@ -323,7 +330,7 @@ module crank_arm(s, phi) {
             xcyl(tower_x+3.9, lift_x-20.9, 0, 0, 11.5);                              // race boss
             if (s > 0) hull() {                                                   // home flag
                 xcyl(lift_x-21, lift_x-9, 0, 0, 10);
-                box(lift_x-21, lift_x-9, -3, 3, -30, -26);
+                box(lift_x-21, lift_x-9, -3, 3, -28.6, -24.6);
             }
         }
         translate([50, 0, 0]) rotate([90,0,90]) rotate(s*90) d_bore(60);         // keyed on the crankshaft, so the arms sit 180 degrees apart
@@ -403,54 +410,59 @@ module motor_pinion() difference() {
     translate([0,0,5]) rotate([0,90,0]) cylinder(d=m3_tap, h=20, $fn=24);
 }
 
+// Adapter for the control board. The bay and its four posts stay the same whatever
+// board you use: only this small plate changes. Measure your board, set these three
+// and print it. The holes take M3 screws, threading into the plastic.
+board_hole_dx = 0;  board_hole_dy = 0;             // hole spacing; 0 = a plain grid plate to drill or tie to
+board_off = [0, 0];
+module board_plate() difference() {
+    w = pcb[1]-pcb[0];  d = pcb[3]-pcb[2];
+    union() {
+        rbox(0, w, 0, d, 0, 2.4, 4);
+        if (board_hole_dx > 0) for (a = [-1,1], b = [-1,1]) zcyl(w/2 + board_off[0] + a*board_hole_dx/2, d/2 + board_off[1] + b*board_hole_dy/2, 0, 6.4, 7, 24);
+    }
+    for (x = [3, w-3], y = [3, d-3]) zcyl(x, y, -1, 4, m3_clr, 24);
+    if (board_hole_dx > 0) for (a = [-1,1], b = [-1,1]) zcyl(w/2 + board_off[0] + a*board_hole_dx/2, d/2 + board_off[1] + b*board_hole_dy/2, -1, 8, m3_tap, 24);
+    else for (x = [11 : 10 : w-10], y = [8.5 : 10 : d-8]) zcyl(x, y, -1, 4, 3.4, 16);
+}
+
 // ================================================================= FRAMES
-// Local frame: X centred (width 16), Y = 0 inner face .. 12 outer face, Z along
-// the bar. Level 3 lifter: 6 mm outer-half tongue below 0, full section 0..70,
-// 6 mm inner-half lap 70..90. The tongue overlaps the segment below.
-module lifter_pin(zp) {
-    ycyl(0, -1, lifter_t+1, zp, pin_d+0.1, 32);                       // printed pin, a snug fit
-    ycyl(0, lifter_t-3.5, lifter_t+1, zp, 9.8, 32);                   // its head, flush
-}
-module lap_csk(zs) for (z = zs) {                                     // lower part of a lap
-    ycyl(0, -1, lifter_t, z, m3_clr, 24);
-    translate([0, -0.01, z]) rotate([-90,0,0]) cylinder(d1=6.4, d2=m3_clr, h=1.7, $fn=24);
-}
-module lap_slot(zs) for (z = zs) {                                    // tongue: slot + nut pocket
-    hull() for (d = [-4,4]) ycyl(0, -1, lifter_t+1, z+d, m3_clr, 24);
-    hull() for (d = [-4,4]) translate([0, lifter_t-3, z+d]) rotate([-90,0,0]) rotate([0,0,30]) hexagon(5.8, 4);
-}
-hw = lifter_w/2;
-lc = 1;            // chamfer on the long edges of the lifters and frame legs
-module lifter_std() {
-    difference() {
-        union() {
-            cbar_z(-hw, hw, lifter_t/2, lifter_t, -lap, 0.01, lc, [0,0,1,1]);   // lap faces stay sharp
-            cbar_z(-hw, hw, 0, lifter_t, 0, 90-lap, lc);
-            cbar_z(-hw, hw, 0, lifter_t/2, 90-lap-0.01, 90, lc, [1,1,0,0]);
+// One frame per end: the yoke beam with a socket for an upright at each end. The
+// level 1 collars rest on the sockets' tops. Prints lying on its outer face.
+beam_x0 = lift_x - 8;  beam_x1 = lift_x + sock/2;    // the beam, flush with the sockets' outer face
+sock_z = crank_z - beam_h/2;
+module frame(s, z_off=0) translate([0,0,z_off]) difference() {
+    zb = sock_z;  zt = pin1 + s*bias - piv_z;
+    union() {
+        cbox(min(s*beam_x0, s*beam_x1), max(s*beam_x0, s*beam_x1), -(lift_y+1), lift_y+1, zb, beam_top, 1);
+        for (sy = [-1,1]) translate([s*lift_x, sy*ext_y, 0]) {
+            cbar_z(-sock/2, sock/2, -sock/2, sock/2, zb, zt, 1);
+            hull() {                                                      // boss for the locking screw
+                box(-7, 7, -sy*(sock/2+4), -sy*(sock/2-1), 64, 76);
+                box(-7, 7, -sy*(sock/2-0.5), -sy*(sock/2-1), 60, 80);
+            }
         }
-        lifter_pin(seg_pin);
-        lap_csk([90-15, 90-5]);
-        lap_slot([-15, -5]);
+    }
+    box(s*lift_x-20, s*lift_x+20, crank_y-(crank_r+slot_h/2), crank_y+crank_r+slot_h/2, crank_z-slot_h/2, crank_z+slot_h/2);
+    for (sy = [-1,1]) translate([s*lift_x, sy*ext_y, 0]) {
+        box(-(ext+fit_ext)/2, (ext+fit_ext)/2, -(ext+fit_ext)/2, (ext+fit_ext)/2, zb+3, zt+1);
+        ycyl(0, 0, -sy*30, 70, m4_tap, 24);
     }
 }
 
-// One frame per end: yoke beam, both legs, pins for levels 1 and 2, lap joint for level 3.
-module frame(s, z_off=0) translate([0,0,z_off]) difference() {
-    zb = crank_z - beam_h/2;  z1 = pin1 + s*bias;  ztop = z1 + pitch + 24;
+// Collar on an upright, with the deck's pivot. The M4 screw goes through the slot and
+// presses on the bottom of it. Local frame: upright along Z, pivot toward -Y, pivot axis at z = 0.
+module collar() difference() {
+    i = (ext+fit_ext)/2;
     union() {
-        cbox(s*lift_x-hw, s*lift_x+hw, -(lift_y+lifter_t), lift_y+lifter_t, zb, beam_top, 1);
-        cbox(s*lift_x-hw, s*lift_x+hw, crank_y-31, crank_y+31, zb, beam_top, 1);
-        for (sy = [-1,1]) translate([s*lift_x, sy*lift_y, 0]) rotate(sy > 0 ? 0 : 180) {
-            cbar_z(-hw, hw, 0, lifter_t, zb+1, ztop-lap, lc);
-            cbar_z(-hw, hw, 0, lifter_t/2, ztop-lap-0.01, ztop, lc, [1,1,0,0]);
-            gusset_yz(0, beam_top-0.5, -8, 8, -hw, hw);
-        }
+        translate([0,0,-piv_z]) cbar_z(-sock/2, sock/2, -sock/2, sock/2, 0, collar_h, 1);
+        translate([0,0,-piv_z]) cbar_z(-8, 8, sock/2-1, sock/2+5, 0, collar_h, 1);
+        translate([0, -sock/2+0.5, 0]) rotate([90,0,0]) linear_extrude(9.5) d_shape(piv_d);
     }
-    box(s*lift_x-hw-1, s*lift_x+hw+1, crank_y-(crank_r+slot_h/2), crank_y+crank_r+slot_h/2, crank_z-slot_h/2, crank_z+slot_h/2);
-    for (sy = [-1,1]) translate([s*lift_x, sy*lift_y, 0]) rotate(sy > 0 ? 0 : 180) {
-        lifter_pin(z1); lifter_pin(z1+pitch); lap_csk([ztop-15, ztop-5]);
-    }
+    box(-i, i, -i, i, -20, 20);
+    ycyl(0, 0, 40, collar_h/2 - piv_z, m4_tap, 24);
 }
+module gauge() cbox(0, pitch-collar_h, 0, 14, 0, 10, 0.6);     // sets the gap between two collars
 
 // =================================================================== DECK
 // Deck-local frame: X, Y as global, z = 0 at the deck underside.
@@ -492,8 +504,8 @@ module deck() {
             xcyl(s*(x_in-1), s*(hx+1), y, roller_z, 10);
         }
         for (sy = [-1,1]) {
-            ycyl(-lift_x, sy*(boss_y0-1), sy*(hy+1), pin_dz, pin_clr, 32);
-            hull() for (d = [-2.6,2.6]) ycyl(lift_x+d, sy*(boss_y0-1), sy*(hy+1), pin_dz, pin_clr, 32);
+            ycyl(-lift_x, sy*(boss_y0-1), sy*(hy+1), pin_dz, piv_clr, 32);
+            hull() for (d = [-0.4, 5.6]) ycyl(lift_x+d, sy*(boss_y0-1), sy*(hy+1), pin_dz, piv_clr, 32);
         }
         box(shaft[0]-tun_x, shaft[0]+tun_x, tun_y0, tun_y1, -1, tun_h+1);
         ycyl(shaft[0], tun_y1-1, 80, roller_z + lw_len/2 + 4, 8);
@@ -519,12 +531,16 @@ module level_worm() difference() {
 // Rollers: a printed D rod in two 608 bearings, with two sleeves keyed on it. All
 // four rollers are the same; roller 1's gears just have nothing to mesh with.
 // Sleeves print standing on the end that faces the middle.
-sleeve_d = 14;  oring = [12, 2];                    // sleeve OD; O-ring ID and thickness (or a printed grip_ring)
+sleeve_d = 14;                                     // sleeve OD
+belt_n = 24;  belt_w = 6.4;                        // belt grip: a 48 mm strip (24 teeth) of 6 mm GT2 belt, glued teeth inward
 gear_x0 = -post_t/2 - 1;                            // left sleeve starts here, 1 mm from the stop post
-module ring_groove(z) translate([0,0,z]) rotate_extrude($fn=64) {   // 45 degree sides, prints standing
-    a = oring[0]/2 + 0.1;  b = sleeve_d/2 + 0.01;  w = oring[1]/2 + 0.05;
-    polygon([[a,-w],[b+1,-w-(b+1-a)],[b+1,w+(b+1-a)],[a,w]]);
-}
+// Seat for a belt grip: a 24-tooth GT2 pulley, 14.77 mm over its teeth, so the back
+// of the belt sits at 16 mm. The sleeve closes the grooves' ends and stops the strip
+// sliding. seat adds the lands, cut takes out the tooth grooves.
+belt_od = belt_n*2/PI - 0.508;
+module belt_seat(z) translate([0,0,z]) { cylinder(d=belt_od, h=belt_w+0.8, center=true, $fn=96); translate([0,0,-belt_w/2-0.8]) cylinder(d1=sleeve_d, d2=belt_od, h=0.41); }
+module belt_cut(z) translate([0,0,z-belt_w/2]) linear_extrude(belt_w) for (i = [0:belt_n-1]) rotate(i*360/belt_n)
+    translate([belt_od/2, 0]) hull() { translate([-0.22,0]) circle(r=0.58, $fn=16); translate([0.3,0]) square([0.2,1.3], center=true); }
 module roller_left() difference() {                 // spur 0..8, worm gear 10..18, then the sleeve
     L = x_in - 0.1 + gear_x0;
     union() {
@@ -534,21 +550,24 @@ module roller_left() difference() {                 // spur 0..8, worm gear 10..
         translate([0,0,19.99]) cylinder(d1=2*rg_r-3.2, d2=sleeve_d, h=1.5);
         translate([0,0,21.4]) cylinder(d=sleeve_d, h=L-0.6-21.4);
         cylinder(d=11.5, h=L);                      // touches only the bearing's inner race
+        for (x = [ring_x[0], ring_x[1]]) belt_seat(gear_x0 - x);
     }
     d_bore(L);
-    for (x = [ring_x[0], ring_x[1]]) ring_groove(gear_x0 - x);
+    for (x = [ring_x[0], ring_x[1]]) belt_cut(gear_x0 - x);
 }
 module roller_right() difference() {
     L = x_in - 0.1 - gear_x0 - 0.2;
-    union() { cylinder(d=sleeve_d, h=L-0.6);  cylinder(d=11.5, h=L); }
+    union() {
+        cylinder(d=sleeve_d, h=L-0.6);  cylinder(d=11.5, h=L);
+        for (x = [ring_x[2], ring_x[3]]) belt_seat(x - gear_x0 - 0.2);
+    }
     d_bore(L-7);
     translate([0,0,L-6.01]) linear_extrude(8) d_shape(rod_d, fit_grip);
-    for (x = [ring_x[2], ring_x[3]]) ring_groove(x - gear_x0 - 0.2);
+    for (x = [ring_x[2], ring_x[3]]) belt_cut(x - gear_x0 - 0.2);
 }
 module roller_rod() d_rod(rod_d, rod_l);
-module grip_ring() difference() { cylinder(d=roller_d, h=2);  translate([0,0,-1]) cylinder(d=oring[0], h=4); }   // print in TPU instead of buying O-rings
 module bushing() difference() { cylinder(d=b608[0]-0.1, h=b608[1]);  translate([0,0,-1]) cylinder(d=8.3, h=9); }   // stands in for a 608
-// Deck pin and idler axle, along +X, head at x < 0. Prints lying on its flat.
+// Idler axle, along +X, head at x < 0. Prints lying on its flat.
 pin_l = 17;
 module pin() {
     d_rod(pin_d, pin_l);
@@ -608,12 +627,20 @@ module fit_test() {
             for (k = [0:i]) box(5 + i*22 + k*2.5, 6 + i*22 + k*2.5, 63, 65.5, -1, 10);
         }
     }
-    // A short corner guide and a leg stub, to check the sliding fit
+    // A slice of socket: it should slide in the guide beside it, and over an upright
     translate([118 + fl_out, 0, 0]) difference() {
-        box(-fl_out, fl_out, 0, lifter_t + fit_slide + 8, 0, 25);
-        box(-fl_in, fl_in, -1, lifter_t + fit_slide, -1, 26);
+        box(-fl_out, fl_out, 0, sock + fit_slide + 5, 0, 15);
+        box(-fl_in, fl_in, -1, sock + fit_slide, -1, 26);
     }
-    translate([118 + fl_out, 34, 0]) cbar_z(-hw, hw, 0, lifter_t, 0, 30, lc);
+    translate([118 + fl_out, 54, sock/2]) rotate([90,0,0]) translate([0,0,-10]) difference() {
+        cbar_z(-sock/2, sock/2, -sock/2, sock/2, 0, 15, 1);
+        box(-(ext+fit_ext)/2, (ext+fit_ext)/2, -(ext+fit_ext)/2, (ext+fit_ext)/2, -1, 16);
+    }
+    // A belt grip to try a strip on
+    translate([30, 118, 0]) difference() {
+        union() { cylinder(d=sleeve_d, h=12); belt_seat(6); }
+        belt_cut(6);  translate([0,0,-1]) cylinder(d=6, h=14);
+    }
     // A piece of rod and a pin to try in the holes and in a 608
     translate([0, 100, rod_d/2*cos(45)]) d_rod(rod_d, 60);
     translate([80, 100, pin_d/2*cos(45)]) pin();
@@ -628,8 +655,8 @@ module print_part(p) {
     else if (p == "crank_arm_drive") translate([0,0,lift_x-9]) rotate([0,-90,0]) translate([0,-crank_y,-crank_z]) crank_arm(-1, 90);
     else if (p == "crank_wheel") crank_wheel_local();
     else if (p == "shaft_worm") translate([0,0,-sw_z[0]]) shaft_worm();
-    else if (p == "frame_cap") translate([0,0,lift_x+hw]) rotate([0,90,0]) translate([0,0,-crank_z]) frame(1);
-    else if (p == "frame_drive") translate([0,0,lift_x+hw]) rotate([0,-90,0]) translate([0,0,-crank_z]) frame(-1);
+    else if (p == "frame_cap") translate([0,0,lift_x+sock/2]) rotate([0,90,0]) translate([0,0,-crank_z]) frame(1);
+    else if (p == "frame_drive") translate([0,0,lift_x+sock/2]) rotate([0,-90,0]) translate([0,0,-crank_z]) frame(-1);
     else if (p == "deck") deck();
     else if (p == "level_worm") translate([0,0,lw_len/2+8]) rotate([180,0,0]) level_worm();
     else if (p == "motor_pinion") translate([0,0,spur_z[1]]) rotate([180,0,0]) motor_pinion();
@@ -638,10 +665,11 @@ module print_part(p) {
     else if (p == "roller_left") roller_left();
     else if (p == "roller_right") roller_right();
     else if (p == "pin") translate([0, 0, pin_d/2*cos(45)]) pin();
-    else if (p == "grip_ring") grip_ring();
     else if (p == "bushing") bushing();
     else if (p == "link_idler") translate([0,0,8]) rotate([180,0,0]) link_idler();
-    else if (p == "lifter") rotate([0,-90,0]) translate([hw,0,lap]) lifter_std();
+    else if (p == "collar") translate([0,0,piv_z]) collar();
+    else if (p == "gauge") gauge();
+    else if (p == "board_plate") board_plate();
     else if (p == "fit_test") fit_test();
 }
 
