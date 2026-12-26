@@ -35,6 +35,22 @@ m3_tap    = 2.6;        // hole for M3 screws threading into plastic
 m3_clr    = 3.4;
 m4_clr    = 4.4;
 m5_clr    = 5.3;
+fit_yoke  = 0.2;        // gap over the bearing OD in the yoke slot (test with fit_test's yoke coupon)
+
+/* [Bottle lengths the stop bars can be set for] */
+bottle_l_min = 84;
+bottle_l_max = 96;
+
+/* [Rubber feet] - Bambu X1 Carbon feet, 28 mm across and 9 mm thick */
+foot_d      = 28;
+foot_pocket = 3;        // pocket depth, so the foot stands 6 mm proud
+foot_stem   = 7.2;      // centre hole for the push-in stem (the X1C's own holes are 7 mm)
+
+/* [Display] */
+display = "ender3";     // "ender3" = stock Ender 3 12864 display in its case, "oled" = 0.96" OLED + KY-040
+disp_w = 100;  disp_h = 62;  disp_d = 26;   // Ender 3 display case, outside size. MEASURE YOURS.
+disp_tilt = 15;         // case leans back by this much
+disp_x    = 62;         // cradle centre along the front of the base
 
 /* [Bottle] */
 bottle_d = 26;
@@ -59,7 +75,7 @@ crank_r = 19;           // +/-19 mm at each deck end
 crank_z = 35;
 tower_x = 84;           // crankshaft bearing towers at X = +/-84 (8 thick)
 beam_h  = 24.5;         // Scotch-yoke beam height
-slot_h  = brg_od + 0.5; // yoke slot for the crank-pin bearing
+slot_h  = brg_od + fit_yoke; // yoke slot for the crank-pin bearing (was a fixed +0.5)
 bias_deg = 3;           // caps-up bias at mid stroke
 
 // Stack
@@ -269,6 +285,10 @@ module base_shell() {
                 box(83, 89, 30, 44, 0, 48);
                 box(83, 89, 26, 48, 0, 4);
             }
+            for (p = feet) {                                          // foot bosses
+                zcyl(p[0], p[1], 0, foot_pocket + 2, foot_d + 5, 96);
+                zcyl(p[0], p[1], 0, foot_pocket + 10, foot_stem + 6, 48);
+            }
             for (p = lid_screws)
                 intersection() {
                     box(p[0]-3.5, p[0]+3.5, p[1]-4, p[1]+4, 0, shell_h);
@@ -285,7 +305,12 @@ module base_shell() {
             hull() for (d = [-3,3])
                 xcyl(mplate[0]-1, mplate[1]+1, rock_motor[0]+a*15.5+d*rock_u[0], rock_motor[1]+b*15.5+d*rock_u[1], m3_clr, 24);
         for (x = [pcb[0]+2, pcb[1]-2], y = [pcb[2]+2, pcb[3]-2]) zcyl(x, y, 1, 20, m3_tap, 24);
-        panel_holes();                                               // controls in the front wall
+        if (display == "oled") panel_holes();                        // controls in the front wall
+        else display_holes();
+        for (p = feet) {                                             // rubber feet
+            zcyl(p[0], p[1], -1, foot_pocket, foot_d + 0.6, 96);
+            zcyl(p[0], p[1], -1, foot_pocket + 8, foot_stem, 32);
+        }
         box(usb_x-6, usb_x+6, -wb-1, -wb+wall+1, 8, 16);            // USB
         ycyl(jack_x, wb-wall-1, wb+1, 22, 11.2);                     // DC jack
         for (z = [34, 42]) hull() for (y = [32, 42]) xcyl(82, 90, y, z, 3.2, 24); // endstop slots
@@ -326,6 +351,57 @@ module lid_slot(x0, x1, y0, y1)
         box(x0, x1, y0, y1, shell_h-1, base_h-1);
         box(min(x0,x1)-2, max(x0,x1)+2, y0-2, y1+2, base_h+1, base_h+1.01);
     }
+
+// Four Bambu X1C feet. They sit 39 mm in from the ends because the yoke beams
+// swing down to 4 mm above the floor at |X| = 102..117.
+feet = [[86, 60], [86, -60], [-86, 60], [-86, -60]];
+
+// Stock Ender 3 display: it stays in its own case, in a cradle on the front of
+// the base. The ribbon (EXP1) goes through a slot in the front wall. MIX moves
+// to the left of the front wall.
+mix_ender3 = [-100, 30];
+module display_holes() {
+    box(disp_x-14, disp_x+14, -wb-1, -wb+wall+1, 22, 34);             // ribbon cable
+    for (a = [-1,1]) ycyl(disp_x + a*40, -wb-1, -wb+wall+1, 30, m3_clr, 24); // cradle screws (from inside)
+    ycyl(mix_ender3[0], -wb-1, -wb+wall+1, mix_ender3[1], 12.3);       // MIX button
+}
+
+// Cradle for the Ender 3 display case. Sleeve-local frame: x across the case,
+// v out of the face, z up the face; origin at the back-bottom of the cavity.
+cr_w = 4;  cr_lip = 4;  cr_plate = 6;
+module cradle_frame()
+    translate([disp_x, -wb - cr_plate - cr_w*cos(disp_tilt) - disp_h*sin(disp_tilt), 7])
+        rotate([-disp_tilt, 0, 0]) mirror([0,1,0]) children();
+module cradle_sleeve() {
+    W = disp_w + 0.6;  H = disp_h;  D = disp_d + 0.5;
+    difference() {
+        box(-W/2-cr_w, W/2+cr_w, -cr_w, D + cr_lip + 1.5, -cr_w, H);
+        box(-W/2, W/2, -0.01, D + 0.01, 0, H + 1);                        // the case slides in from the top
+        hull() {                                                          // face opening, 45 degree bevelled lips
+            box(-W/2, W/2, D, D + 0.01, 0, H + 1);
+            box(-W/2 + cr_lip, W/2 - cr_lip, D + cr_lip, D + cr_lip + 2, cr_lip, H + 1);
+        }
+    }
+}
+module display_cradle() {
+    difference() {
+        union() {
+            cradle_frame() cradle_sleeve();
+            hull() {                                                      // solid wedge back to the mounting plate
+                box(disp_x - disp_w/2 - cr_w, disp_x + disp_w/2 + cr_w, -wb - cr_plate, -wb, 4, 54);
+                cradle_frame() box(-disp_w/2-0.3-cr_w, disp_w/2+0.3+cr_w, -cr_w, 0, -cr_w, disp_h);
+            }
+        }
+        cradle_frame() box(-disp_w/2, disp_w/2, 0, disp_d + 0.5, 0, disp_h + 1);   // keep the cavity clear
+        difference() {                                                    // pocket behind the case for its connector
+            cradle_frame() box(-disp_w/2 + 12, disp_w/2 - 12, -40, 0.1, 8, disp_h - 8);
+            box(-200, 200, -wb - cr_plate - 0.01, 0, -1, 100);
+        }
+        box(disp_x-14, disp_x+14, -wb - cr_plate - 30, -wb + 1, 22, 34);  // ribbon slot through the plate
+        for (a = [-1,1]) ycyl(disp_x + a*40, -wb - cr_plate - 12, -wb + 1, 30, m3_tap, 24);
+        for (z = [4, 54]) cham_x(disp_x - 80, disp_x + 80, -wb - cr_plate, z, 1, z < 10 ? 1 : -1, 1.5);
+    }
+}
 
 // Controls, cut straight into the 4 mm front wall of the base shell (there is
 // no separate front panel). The OLED, encoder and button mount from inside.
@@ -408,12 +484,33 @@ module rail_seg(len, z0=0) {
         box(lift_x-fl_in, lift_x+fl_in, back_y0-0.01, back_y1+1, -1, tongue+0.5); // notch
         cross_bolt(5);
         cross_bolt(len+5);
+        rail_recess(len);
         cham_z(-1, len+1, lift_x-fl_out, lift_y,  1, 1, 1);           // flange tips
         cham_z(-1, len+1, lift_x+fl_out, lift_y, -1, 1, 1);
         for (sx = [-1,1]) translate([lift_x+sx*(fl_out+0.01), bolt_y, 5]) rotate([0, sx*90, 0])
             translate([0,0,-2.5]) rotate([0,0,30]) hexagon(5.8, 3);        // nut / head pockets
     }
 }
+
+// The channel faces are set back by rib_h, leaving narrow vertical ribs that
+// the lifter slides on (less friction, less fussy about tolerance). The rib
+// tips sit where the flat faces were, so the fit_slide gap is unchanged.
+rib_h = 0.8;  rib_w = 1.5;
+rib_ys = [lift_y + 3, lift_y + 9];      // on each flange
+rib_xs = [-4, 4];                        // on the back
+module rail_recess(len)
+    translate([0, 0, -1]) linear_extrude(len + 1) difference() {
+        union() {
+            translate([lift_x-fl_in-rib_h, lift_y-1]) square([rib_h, back_y0-lift_y+1]);
+            translate([lift_x+fl_in, lift_y-1]) square([rib_h, back_y0-lift_y+1]);
+            translate([lift_x-fl_in-rib_h, back_y0-0.01]) square([2*(fl_in+rib_h), rib_h+0.01]);
+        }
+        for (y = rib_ys, sx = [-1,1]) let(x0 = lift_x + sx*fl_in, x1 = lift_x + sx*(fl_in + rib_h))
+            polygon([[x0, y - rib_w/2], [x0, y + rib_w/2], [x1, y + rib_w/2 + rib_h], [x1, y - rib_w/2 - rib_h]]);
+        for (x = rib_xs) let(c = lift_x + x)
+            polygon([[c - rib_w/2, back_y0], [c + rib_w/2, back_y0],
+                     [c + rib_w/2 + rib_h, back_y0 + rib_h], [c - rib_w/2 - rib_h, back_y0 + rib_h]]);
+    }
 
 // Top lid frame: an 8 mm ring with solid corner blocks over the rail tongues.
 module lid_frame(z0) {
@@ -492,8 +589,13 @@ module yoke_lifter(s, z_off=0) {
 // =================================================================== DECK
 // Deck-local frame: X, Y as global, z = 0 at the deck underside.
 back_t = 4.3;  lip_t = 5;
+// Stop-bar positions for a bottle length L (nominal 92 gives drive_bar_x / centre_bar_x).
+function cbar_x(L) = centre_bar_x + (bottle_l - L);
+function dbar_x(L) = drive_bar_x + 2*(bottle_l - L);
+bar_range = [[dbar_x(bottle_l_max), dbar_x(bottle_l_min)], [cbar_x(bottle_l_max), cbar_x(bottle_l_min)]];
+post_ext = 5;          // the posts stand 5 mm proud of the deck front, so the slot has thick walls
+bar_y0 = -hy - post_ext;
 module deck_frame() {
-    bars = [drive_bar_x, centre_bar_x];
     difference() {
         union() {
             box(-hx, hx, -hy, hy, 0, deck_floor);
@@ -504,16 +606,17 @@ module deck_frame() {
             box(-90, 90, hy-0.01, hy+8, 0, deck_floor);                           // buttress foot strip
             box(-x_in, x_in, -hy, -hy+lip_t, 0, lip_h);                           // front lip
             for (s = [-1,1]) end_plate(s);                                        // end plates, printed in place
-            for (xb = bars) hull() {                                              // bar posts
-                box(xb-bar_w/2, xb+bar_w/2, -hy, -hy+lip_t, 0, bar_z0);
-                box(xb-bar_w/2-6, xb+bar_w/2+6, -hy, -hy+lip_t, 0, lip_h);
+            for (r = bar_range) hull() {                                          // bar posts, long enough for the slots
+                box(r[0]-bar_w/2, r[1]+bar_w/2, bar_y0, -hy+lip_t, 0, bar_z0);
+                box(r[0]-bar_w/2-6, r[1]+bar_w/2+6, -hy, -hy+lip_t, 0, lip_h);
             }
         }
         for (s = [-1,1]) end_plate_holes(s);
         xcyl(-x_in-1, collar_x0 + 21, roller_ys[0], roller_z, 21);  // clear roller 1's drive collar (was 0.5 mm into the lip)
-        for (xb = bars) {
-            ycyl(xb, hy-back_t-2, hy+1, 30, m3_clr, 24);                    // bar, back screw
-            zcyl(xb, -hy+lip_t/2, bar_z0-12, bar_z0+1, m3_tap, 24);         // bar, front screw
+        for (r = bar_range) {                                               // slots: slide the bar to suit the bottle
+            hull() for (x = r) ycyl(x, hy-back_t-2, hy+1, 30, m3_clr, 24);  // back screw, from behind
+            hull() for (x = r) zcyl(x, -hy, -1, bar_z0+1, m3_clr, 24);      // front M3 x 30, up from under the deck
+            hull() for (x = r) zcyl(x, -hy, -1, 3, 6.4, 24);                // its head, flush with the underside
         }
         deck_chamfers();
     }
@@ -537,11 +640,13 @@ module deck_chamfers() {
         cham_x(s*90, s*(hx+1), hy, 0, -1, 1, 1);                            // bed edge, back
     }
     cham_x(-hx-1, hx+1, -hy, 0, 1, 1, 1);                                   // bed edge, front
+    for (r = bar_range) cham_x(r[0]-bar_w/2-1, r[1]+bar_w/2+1, bar_y0, bar_z0, 1, -1, 1); // post tops, front edge
     cham_x(-90, 90, hy+8, 0, -1, 1, 1);                                     // buttress foot strip
     cham_x(-90, 90, hy+8, deck_floor, -1, -1, 1);
     cham_x(-(boss_x0+0.5), boss_x0+0.5, hy, back_top, -1, -1, 1);           // back wall top
     cham_x(-(boss_x0+0.5), boss_x0+0.5, hy-back_t-1, back_top, 1, -1, 1);
-    for (r = [[-81.5, 3.25], [23.25, x_in]]) {                            // front lip top, between posts
+    for (r = [[bar_range[0][1]+bar_w/2+6, bar_range[1][0]-bar_w/2-6],
+              [bar_range[1][1]+bar_w/2+6, x_in]]) {                         // front lip top, between posts
         cham_x(r[0], r[1], -hy, lip_h, 1, -1, 1);
         cham_x(r[0], r[1], -hy+lip_t, lip_h, -1, -1, 1);
     }
@@ -583,20 +688,19 @@ module end_plate_holes(s) {
 module stop_bar(xc, both) {
     difference() {
         union() {
-            box(xc-bar_w/2, xc+bar_w/2, -hy, hy-back_t, bar_z0, bar_z1);
+            box(xc-bar_w/2, xc+bar_w/2, bar_y0, hy-back_t, bar_z0, bar_z1);
             for (y = valley_ys) {
                 dome(xc+bar_w/2, y, bottle_z, 1);
                 if (both) dome(xc-bar_w/2, y, bottle_z, -1);
             }
         }
-        zcyl(xc, -hy+lip_t/2, bar_z0-1, bar_z1+1, m3_clr, 24);
-        zcyl(xc, -hy+lip_t/2, bar_z1-3, bar_z1+1, 6.2, 24);
+        zcyl(xc, -hy, bar_z0-1, bar_z0+10, m3_tap, 24);                    // front screw comes up from below
         ycyl(xc, hy-back_t-12, hy, 30, m3_tap, 24);
         for (sx = [-1,1]) {                                                 // the back end butts the wall: left sharp
-            cham_y(-hy-1, hy, xc+sx*bar_w/2, bar_z1, -sx, -1, 1);           // top edges
-            cham_z(bar_z0-1, bar_z1+1, xc+sx*bar_w/2, -hy, -sx, 1, 1);      // front corners
+            cham_y(bar_y0-1, hy, xc+sx*bar_w/2, bar_z1, -sx, -1, 1);        // top edges
+            cham_z(bar_z0-1, bar_z1+1, xc+sx*bar_w/2, bar_y0, -sx, 1, 1);   // front corners
         }
-        cham_x(xc-bar_w, xc+bar_w, -hy, bar_z1, 1, -1, 1);
+        cham_x(xc-bar_w, xc+bar_w, bar_y0, bar_z1, 1, -1, 1);
     }
 }
 
@@ -625,13 +729,28 @@ module end_collar_local() {
 core_len = (core_x1 - core_x0) / 2;   // 99
 drive_len = 19.3;                     // drive collar length (incl. 0.5 mm race spacer)
 end_len   = 9.5;                      // end collar length
-module core_local() {
+// The bottles ride on NBR O-rings (10 mm ID x 3 mm) in grooves on the cores,
+// instead of a silicone sleeve. Three per bottle on each roller. The groove
+// flanks are 45 degrees so the cores still print standing up.
+oring_root = 10.2;                     // groove root: a 10 x 3 ring stretches 2 %, OD about 16.1 = roller_d
+oring_w    = 3.0;                      // flat at the groove root
+ring_x_drive = [-64, -33, -3];         // ring positions (global X) on the drive and cap halves; they suit
+ring_x_cap   = [33, 64, 95];           // any bottle length from bottle_l_min to bottle_l_max
+module oring_groove(zc) {
+    gd = 6 - oring_root/2;
+    rotate_extrude($fn=64) polygon([
+        [oring_root/2, zc - oring_w/2], [oring_root/2, zc + oring_w/2],
+        [oring_root/2 + gd + 0.5, zc + oring_w/2 + gd + 0.5],
+        [oring_root/2 + gd + 0.5, zc - oring_w/2 - gd - 0.5]]);
+}
+module core_local(grooves=[]) {
     difference() {
         hull() {
             cylinder(d=11, h=core_len);
             translate([0,0,0.5]) cylinder(d=12, h=core_len-1);
         }
         translate([0,0,-1]) cylinder(d=bore, h=core_len+2, $fn=32);
+        for (z = grooves) oring_groove(z);
     }
 }
 // Drive-end roller: groove collar and first core in one piece, local axis Z with
@@ -640,7 +759,7 @@ module core_local() {
 module roller_drive_local() {
     difference() {
         union() {
-            core_local();
+            core_local([for (x = ring_x_drive) (core_x0 + core_len) - x]);   // local z = 5 - x
             translate([0, 0, core_len + 0.2 - 3.5]) cylinder(d1=12, d2=19, h=3.52); // under the flange (overlaps it slightly so the mesh is closed)
             translate([0, 0, core_len + drive_len + 0.2]) mirror([0,0,1]) drive_collar_local();
         }
@@ -651,7 +770,7 @@ module roller_drive_local() {
 module roller_cap_local() {
     difference() {
         union() {
-            core_local();
+            core_local([for (x = ring_x_cap) x - (core_x0 + core_len)]);     // local z = x - 5
             translate([0, 0, core_len + end_len]) mirror([0,0,1]) end_collar_local();
         }
         translate([0,0,-1]) cylinder(d=bore, h=core_len + end_len + 2, $fn=32);
@@ -765,6 +884,16 @@ module fit_test() {
             for (k = [0:i]) box(3 + i*24 + k*2.5, 4 + i*24 + k*2.5, -15, -5, 24.5, 27);
         }
     }
+    // yoke slot coupon: the crank-pin bearing in slots of OD + 0.1 / 0.2 / 0.3 / 0.4
+    // (1 to 4 notches), printed flat like the yoke. Pick the one it rolls in
+    // without rattle and set fit_yoke to that.
+    difference() {
+        box(0, 92, 64, 90, 0, 8);
+        for (i = [0:3]) {
+            translate([12 + i*22 - (brg_od + 0.1*(i+1))/2, 68, -1]) cube([brg_od + 0.1*(i+1), 22, 10]);
+            for (k = [0:i]) box(5 + i*22 + k*2.5, 6 + i*22 + k*2.5, 63, 65.5, -1, 10);
+        }
+    }
     // short rail and lifter stub to check the sliding fit
     translate([0, -lift_y + 40, 0]) rail_seg(25);
     translate([150, 40, 0]) box(-hw, hw, 0, lifter_t, 0, 30);
@@ -793,6 +922,7 @@ module print_part(p) {
     else if (p == "belt_guard") translate([0,0,155]) rotate([0,-90,0]) belt_guard();
     else if (p == "lid_frame") lid_frame(0);
     else if (p == "fit_test") fit_test();
+    else if (p == "display_cradle") translate([-disp_x, 0, -wb]) rotate([-90,0,0]) display_cradle();
 }
 
 if (part != "none") bed_chamfer() print_part(part);

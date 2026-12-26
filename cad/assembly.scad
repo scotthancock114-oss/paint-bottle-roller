@@ -17,7 +17,8 @@ module level(n) deck_place(n) {
     color("SkyBlue") { stop_bar(drive_bar_x, false); stop_bar(centre_bar_x, true); }
     color("Orange") roller_parts();
     color("DimGray") for (y = roller_ys) xcyl(y == roller_ys[1] ? -150 : -120, 120, y, roller_z, 5, 16);
-    color("Gainsboro", 0.6) for (y = roller_ys) xcyl(core_x0, core_x1, y, roller_z, roller_d, 24);
+    color("Black") for (y = roller_ys, x = concat(ring_x_drive, ring_x_cap))   // 10 x 3 O-rings the bottles ride on
+        translate([x, y, roller_z]) rotate([0,90,0]) rotate_extrude($fn=32) translate([(oring_root+3)/2, 0]) circle(d=3, $fn=12);
     if (n < levels) color("LightSteelBlue") belt_guard();
     if (n == 1) {
         color("SkyBlue") motor_bracket();
@@ -44,6 +45,10 @@ module rails() for (mx = [0,1], my = [0,1]) mirror([mx,0,0]) mirror([0,my,0]) co
 
 color("DarkSlateGray") base_shell();
 color("SlateGray") base_lid();
+if (display == "ender3") {
+    color("SteelBlue") display_cradle();
+    color("Black", 0.8) cradle_frame() translate([-disp_w/2, 0, 0]) cube([disp_w, disp_d, disp_h]);   // the display case
+}
 color("Orange") { crank_arm(1, phi); crank_arm(-1, phi+180); pulley60(); }
 color("Tomato") { yoke_lifter(1, crank_r*sin(phi)); yoke_lifter(-1, -crank_r*sin(phi)); }
 color("DimGray") xcyl(-101, 101, 0, crank_z, 5, 16);
