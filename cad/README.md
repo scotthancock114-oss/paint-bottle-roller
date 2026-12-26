@@ -145,7 +145,7 @@ That makes one rock for every 10 roller turns, and 28.8 motor turns per rock.
 - **Deck:** two pads on the back wall take the M5 bolts. Every deck has them, so all decks are the same part, but only level 1 uses them. The centre stop bar's back screw moved 12 mm so that the tilt pulley doesn't cover it.
 - **Base:** the motor sits at the back right and the circuit board at the front left. The DC jack moved to the left of the back wall.
 
-**Checks.** All 26 STLs are closed solids. With 3 levels, the moving parts, belts, bolts, motor and electronics were checked against each other every 15° of crank angle, with the drive stop bar at both ends and the middle of its travel. Nothing overlaps. The worm and wheel turn through a full tooth without interference. The tightest new gap is 1.3 mm, between the belt and its slot in the base lid. Nothing has been test printed.
+**Checks.** All 26 STLs are closed solids. With 3 levels, the moving parts, belts, bolts, motor and electronics were checked against each other every 15° of crank angle, with the drive stop bar at both ends and the middle of its travel. Nothing overlaps. The worm and wheel turn through a full tooth without interference. The belt from the base clears its slot in the lid by 1.3 mm. Nothing has been test printed.
 
 ## Print list
 
