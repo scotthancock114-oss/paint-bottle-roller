@@ -120,7 +120,7 @@ The motor gives roughly 0.2 Nm at this speed, so there should be about 4× margi
 
 | Part | Cost |
 | --- | --- |
-| PETG filament, roughly 0.8, 1.0 or 1.2 kg for 1, 2 or 3 levels | what you have, or ~$15 a kg |
+| PETG filament, roughly 1.3, 1.6 or 2.0 kg for 1, 2 or 3 levels | what you have, or ~$15 a kg |
 | Superglue for the belt strips | ~$2 |
 
 That is the whole list, provided one of the three control boards works with the motion files.
@@ -137,7 +137,7 @@ Lengths are for a standard Ender 3, so check yours.
 | 2020 extrusion for the uprights, 120 / 210 / 300 mm | 4 | 2: the X beam (345 mm) and the top bar (330 mm) |
 | GT2 belt, 6 mm wide | 2.3 m | about 1.48 m |
 | Endstop switch | 1 | 3 |
-| M5 × 25 to 30 bolts and nuts | 2 | plenty |
+| M5 × 25 to 30 bolts and lock nuts, and thin shims from the wheels | 2 of each | plenty |
 | M4 × 16 screws | 16 | some |
 | M3 screws and grub screws | see the [hardware list](../cad/README.md#hardware-the-printed-parts-need) | plenty |
 | 625ZZ bearings, from the wheels | 2 | plenty |
@@ -199,21 +199,30 @@ If none of the boards works, [an ESP32 version](../firmware/esp32-fallback/READM
 
 **Base**
 
-1. Press 608ZZ bearings into the two crank towers, the floor and the underside of the lid.
-2. Fit `motor_pinion` to the motor, lower the motor onto its posts shaft down, and screw it from below with M3 × 20.
-3. Stand `shaft_worm` on the floor bearing, in mesh with the pinion. Push `crank_shaft` through the towers and `crank_wheel`, with the wheel in mesh with the worm, and tighten the wheel's grub screw. Push on the crank arms. Grease the teeth.
-4. Fit the home switch to its post, and check that the flag on the +X arm trips it when that crank is at the top.
-5. Screw the control board to `board_plate` and the plate to its posts. Plug in the motor, switch, display and supply lead. Then fit the lid.
-6. Push an upright into each frame socket, right to the bottom, and clamp it with an M4 screw. Put a 625ZZ in each frame's slot, lower the frames into the corner guides, and push the M5 bolts through the crank arms into the bearings.
-7. Push the lead screw down through the lid and `shaft_worm` into the floor bearing. Tighten both grub screws through the hole in the back of the base.
+1. Press a 608ZZ into the floor seat and one into the +X crank tower, from its outer side. Leave the −X tower empty, because the crankshaft can't go in once both bearings are fitted. Fit the home switch to its post, screws loose.
+2. Stand `shaft_worm` on the floor bearing. Slide `crank_wheel` onto `crank_shaft`, hub toward +X and grub screw loose. Hold the shaft at a slant, push its lower end out through the empty tower and lower the other end. Then slide it into the +X bearing, slide the wheel into mesh with the worm, and press the last 608ZZ in over the −X end.
+3. Fit `motor_pinion` to the motor, lower the motor onto its posts shaft down, and screw it from below with M3 × 20. Grease the teeth.
+
+**End frames**
+
+4. Push an upright into each frame socket, right to the bottom, and clamp it with an M4 screw.
+5. Push an M5 bolt through each crank arm from its inner side, head in the flat seat. Add a thin shim, a 625ZZ and a lock nut. Put the bearing in the frame's slot.
+6. Turn `shaft_worm` by hand until the crankshaft's flat faces the back, then slide the crankshaft 13 mm toward −X. Lower the +X frame and its arm together, arm level and bolt toward the back, and slide the shaft into the arm. Slide the shaft 13 mm toward +X, lower the −X frame with its bolt toward the front, and slide the shaft back to the middle. The bolts can't be reached once the frames are in, so frame and arm have to go in as one.
+7. Centre the wheel on the worm and tighten its grub screw. Turn the worm through a whole rock (30 turns). With the +X end at the top, slide the home switch until the flag trips it, and tighten its screws.
+
+**Electronics, lid and shaft**
+
+8. Screw the control board to `board_plate` and the plate to its posts. Plug in the motor, switch, display and supply lead.
+9. Press a 608ZZ into the underside of the lid and fit the lid.
+10. Push the lead screw down through the lid and `shaft_worm` into the floor bearing. Tighten both grub screws through the hole in the back of the base.
 
 **Each level**
 
-8. Glue the belt strips to the sleeves. Press eight 608ZZ bearings into the deck from inside the tray, hold each pair of sleeves in place and push the rod through.
-9. Fit the two idlers on their pins.
-10. Hang four collars on the deck by their pivots, screws outward, and lower the whole level over the uprights and the shaft.
-11. Level 1's collars rest on the frame sockets. For each level above, set the gap to the collars below with `gauge` at all four corners. Tighten the M4 screws.
-12. Slide a level worm down the shaft, hub up, and turn it into mesh. With the deck near mid-stroke, tighten its grub screw through the hole in the tunnel. Grease the teeth.
+11. Glue the belt strips to the sleeves. Press eight 608ZZ bearings into the deck from inside the tray, hold each pair of sleeves in place and push the rod through. Lower the sleeves of the front and back rollers about 2 mm nearer the middle, to clear the corner bosses.
+12. Fit the two idlers on their pins.
+13. Hang four collars on the deck by their pivots, screws outward, and lower the whole level over the uprights and the shaft.
+14. Level 1's collars rest on the frame sockets. For each level above, set the gap to the collars below with `gauge` at all four corners. Tighten the M4 screws.
+15. Slide a level worm down the shaft, hub up, and turn it into mesh. With the deck near mid-stroke, tighten its grub screw through the hole in the tunnel. Grease the teeth. Do this before adding the next level.
 
 **Lengths:** the shaft is 140, 230 or 320 mm for 1, 2 or 3 levels, and the uprights are 120, 210 or 300 mm. If you expect to add levels, cut for 3 at the start. The uprights can also stay uncut, as long as the two at each end match.
 
@@ -226,7 +235,7 @@ If none of the boards works, [an ESP32 version](../firmware/esp32-fallback/READM
 - [ ] Turning the drive shaft by hand moves everything smoothly, and both ends move in opposition.
 - [ ] With the power off and all bottles loaded, the levels stay where they are at any angle.
 - [ ] The level worms turn freely at both ends of the rock, with no tight spot.
-- [ ] No rod, pin, collar or belt strip has moved after a 10 min session.
+- [ ] No rod, pin, collar or belt strip has moved after a 10 min session. The crankshaft is held lengthwise only by friction, so if it has crept, centre it and put a drop of superglue where it enters each arm.
 - [ ] The stack doesn't sway enough to rub or rattle.
 - [ ] The worms and gears show no heavy wear after 5 hours.
 - [ ] Tilt is about ±10° with a +3° caps-up bias, the same on every level.
