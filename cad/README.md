@@ -146,7 +146,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 
 | STL | Qty | Notes |
 | --- | --- | --- |
-| `deck` | 1 | Tray side down, 244 × 123 mm. End plates included: −X has round deck-pin holes, +X has slotted ones and the domed bottle stops |
+| `deck` | 1 | Tray side down, 244 × 128 mm. End plates included: −X has round deck-pin holes, +X has slotted ones and the domed bottle stops |
 | `stop_bar_drive` | 1 | Drive-end bottle stop, slides 32 mm for bottles of 84 to 96 mm |
 | `stop_bar_centre` | 1 | Centre stop between the two bottles in each valley, slides 12 mm |
 | `roller_drive` | 4 | Drive half of each roller: 12 mm core with three bottle O-ring grooves and the drive O-ring collar (G1, G2, M3 grub). 118.5 mm, standing on the core end. Use a brim |
@@ -192,7 +192,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 Turning the concept into parts moved some numbers. Everything is a parameter, so these can be changed back.
 
 - **Base is 250 × 160 × 62 mm** (was 260 × 152 × 55). 250 mm fits the X1C bed in one piece. The extra height fits the crank, which needs 38 mm of stroke plus a 24 mm Scotch-yoke beam. The yoke beams rise a few mm through slots in the base lid at the top of their stroke.
-- **Rock clearance is 32 mm** (was 20). With the 3° caps-up bias and the deck ends reaching past the lifters, the −X end of level 1 drops about 30 mm at the bottom of its stroke, not 19. Heights to the top of the lid frame are now about 178 / 268 / 358 mm for 1 / 2 / 3 levels.
+- **Rock clearance is 32 mm** (was 20). With the 3° caps-up bias and the deck ends reaching past the lifters, the −X end of level 1 drops about 30 mm at the bottom of its stroke, not 19. Heights to the top of the lid frame are now about 180 / 270 / 360 mm for 1 / 2 / 3 levels.
 - **The caps-up bias is split ±5.8 mm** (the +X lifters are 11.5 mm longer than the −X ones). The doc's "+X pair 5.8 mm longer" gives only 1.5°; this gives the intended 3°.
 - **Deck is 244 mm long** (was 228) so two 92 mm bottles, the drive collars and three domed stops fit with about 3.7 mm spare per bottle. It still fits the bed.
 - **The roll motor drives roller 2 through a GT2 158 mm loop** instead of a shaft coupler. The coupler, the V1 pulley and the motor shaft didn't fit in line. The belt version is shorter and uses the second Ender 20T pulley and a $1 belt. Overall length with the motor is about 320 mm.

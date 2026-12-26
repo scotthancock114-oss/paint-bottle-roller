@@ -1,6 +1,6 @@
-# Paint Bottle Roller v1 — Design
+# Paint Bottle Roller: design
 
-Nov 24, 2026 · @Scott Hancock
+Revision 6 · December 2026 · Scott Hancock
 
 ## Summary
 
@@ -8,30 +8,30 @@ The design is now a modular, lab-style roller-rocker. You start with a base plus
 
 | Stack | Bottles | Height |
 | --- | --- | --- |
-| Base + 1 level | 6 | about 149 mm |
-| Base + 2 levels | 12 | about 239 mm |
-| Base + 3 levels (maximum) | 18 | about 329 mm |
+| Base + 1 level | 6 | about 180 mm |
+| Base + 2 levels | 12 | about 270 mm |
+| Base + 3 levels (maximum) | 18 | about 360 mm |
 
-The footprint is 260 × 152 mm, or about 296 mm long including the roll motor on level 1. The main (low-cost) build reuses your Ender 3 parts and costs about **$68 for 1 level, $83 for 2 and $99 for 3** (see BOM). A live 3D model is in [Paint Bottle Roller v1](https://claude.ai/artifact/DkSobUsx3h77cGNqXTJV6U).
+Heights are to the top of the lid frame, and the rubber feet add 6 mm. The base is 250 × 160 mm. The roll motor on level 1 makes it about 320 mm long, and the display makes it about 220 mm deep. The main (low-cost) build reuses your Ender 3 parts and costs about **$68 for 1 level, $83 for 2 and $99 for 3** (see BOM). Pictures of the current design are in the [main README](../README.md).
 
-I'm still assuming a 26 × 92 mm bottle. Please measure one, because it sets the deck length.
+The design assumes a 26 × 92 mm bottle. The stop bars adjust for bottles 84 to 96 mm long, but measure one before printing the decks.
 
 ## Layout and dimensions
 
-Each level module adds 90 mm of height. That leaves about 49 mm between the top of a bottle and the underside of the level above, enough to reach in, lift a bottle clear of the rollers and take it out. The stack is limited to 3 levels. The 20 mm of rocking room is needed only once below level 1 and once under the lid, because all the levels move together.
+Each level module adds 90 mm of height. That leaves about 48 mm between the top of a bottle and the underside of the level above, enough to reach in, lift a bottle clear of the rollers and take it out. The stack is limited to 3 levels. The 32 mm of rocking room is needed only once below level 1 and once under the lid, because all the levels move together.
 
 Axes: **X** is the bottle axis, with the caps toward +X (the loading end) and the drive at −X. **Y** is depth. **Z** is up.
 
 | Part | Size | Contents |
 | --- | --- | --- |
-| Base (fixed) | 260 × 152 × 55 mm | Rock motor, crankshaft with 2 cranks, lifter yokes, home switch, electronics, OLED, encoder and MIX button on the front |
-| Rock clearance | 20 mm | Room for the deck ends to drop 19 mm |
-| Level module (rocks) | 228 × 115 mm deck, 90 mm pitch | 4 rollers, 6 bottles, drip tray floor with a low front lip, 4 lifter segments, 4 guide-rail segments, bevel gears and a cross shaft for the belt between levels |
-| Lid | Frame on the 4 rails | Holds the rail tops square, with 20 mm of headroom; open in the middle |
+| Base (fixed) | 250 × 160 × 62 mm | Rock motor, crankshaft with 2 cranks, lifter yokes, home switch, electronics, MIX button and the Ender 3 display cradle on the front |
+| Rock clearance | 32 mm | Room for the −X end of level 1, which drops about 30 mm at the bottom of its stroke |
+| Level module (rocks) | 244 × 115 mm deck (128 mm at the stop-bar posts), 90 mm pitch | 4 rollers, 6 bottles, drip tray floor with a low front lip, 4 lifter segments, 4 guide-rail segments, bevel gears and a cross shaft for the belt between levels |
+| Lid | Frame on the 4 rails | Holds the rail tops square; open in the middle |
 
-How the X length adds up: two bottles end to end take 192 mm, the end walls 8 mm and the drive zone (O-rings and pulleys) 22 mm. The lifters and rails sit at X = ±110 mm. The level 1 roll motor (an Ender 3 NEMA 17 with a 40 mm body, plus coupler) sticks out about 40 mm further at the drive end.
+How the X length adds up: the deck is 244 mm long, with an 8 mm end plate at each end. Between them are two bottles end to end (184 mm), the O-ring drive zone and three domed stops. The lifters and rails sit at X = ±110 mm. The roll motor and the drive boxes hang off the −X end of the decks, and the motor reaches about 70 mm past the base.
 
-How the depth adds up: 4 rollers at 29 mm pitch span 103 mm, plus deck walls (115 mm total), lifter bars at Y = ±62 mm and guide rails at Y = ±70 mm, which makes the base 152 mm deep. The rails sit only at the four corners, so the front and the cap end of every level are open.
+How the depth adds up: 4 rollers at 29 mm pitch span 103 mm, and the deck walls bring that to 115 mm. The lifter bars run from Y = ±58 to ±70 mm and the guide rails reach ±78 mm, which makes the base 160 mm deep. The rails sit only at the four corners, so the front of every level is open.
 
 ## Loading and unloading by hand
 
@@ -39,8 +39,8 @@ The 90 mm level pitch replaces the pull-out drawers from the previous revision. 
 
 - **Open front:** each deck has a full-height back wall but only a 10 mm lip at the front, and the guide rails sit at the corners. Reach in from the front at any level.
 - **Front valley:** lift the bottle straight up and out.
-- **Middle and back valleys:** lift the bottle about 20 mm so it clears the rollers, then slide it forward over the front rollers. The 49 mm of hand room above the bottles allows for this.
-- **Cap end:** the outer bottle of each valley can also be pulled out by its cap from the +X end, over the low bumper rail.
+- **Middle and back valleys:** lift the bottle about 20 mm so it clears the rollers, then slide it forward over the front rollers. The 48 mm of hand room above the bottles allows for this.
+- **Cap end:** the end plate comes up to about 3 mm below the top of the bottles, so lift the outer bottles about 25 mm to take them out over it.
 - **Stop first:** press Stop (or hold the encoder) before reaching in. The stack parks caps up at about +13°, so bottles you drop in roll back against the drive-end stop.
 - **Pinch points:** the lifters at the four corners move ±19 mm. Keep fingers out of the corners while it rocks. The motors run at low current, but treat them like any moving machine.
 
@@ -56,12 +56,12 @@ Here D = 26 mm is the bottle, d = 16 mm is the roller (a 12 mm core with 10 × 3
 
 - **Gaps:** neighbouring bottles are p − D = 3 mm apart, so the labels never touch. The 13 mm gap between rollers is far too small for a bottle to fall through.
 - **Other bottle sizes:** a 24 mm bottle sits at 46.5° with a 5 mm gap, and a 27 mm bottle at 42.4° with a 2 mm gap. Both work.
-- **Stacking:** inside one 90 mm level there's a 3 mm floor, roller centres at 13 mm, bottle centres at 28.2 mm and bottle tops at 41.2 mm. That leaves about 49 mm under the next floor, enough to reach in and lift bottles out by hand.
-- **End stops:** the drive-end wall and a centre stop bar stop the bottles, and a lift-out gate bar closes the cap end. Each stop has a 6 mm domed bumper on the bottle's axis, so the contact is at the centre of the cap or base, where nothing rubs.
+- **Stacking:** inside one 90 mm level there's a 3 mm floor, roller centres at 14 mm, bottle centres at 29.2 mm and bottle tops at 42.2 mm. That leaves about 48 mm under the next floor, enough to reach in and lift bottles out by hand.
+- **End stops:** a sliding drive-end bar, a sliding centre bar and the cap-end plate stop the bottles. Each stop has a small domed bumper on the bottle's axis, so the contact is at the centre of the cap or base, where nothing rubs.
 
 ## Roll drive (one motor for every level)
 
-The roll motor is **one of your spare Ender 3 NEMA 17s** (40 mm body, about 0.4 Nm holding). It is mounted on the **level 1 deck** at the −X end and coupled directly to **roller 2**. It rocks with the deck, so no flexible coupling is needed between a fixed motor and a moving roller. At 3 levels it has about 3.7× torque margin (see Torque). A new 34 mm motor (\~$12) is an optional upgrade that is 6 mm shorter and lighter.
+The roll motor is **one of your spare Ender 3 NEMA 17s** (40 mm body, about 0.4 Nm holding). It is mounted on the **level 1 deck** at the −X end and drives **roller 2** through a GT2 158 mm belt between two 20T pulleys. It rocks with the deck, so the belt never changes length or angle. At 3 levels it has about 3.7× torque margin (see Torque). A new 34 mm motor (\~$12) is an optional upgrade that is 6 mm shorter and lighter.
 
 **Inside a level:** 28 × 3 mm NBR O-rings chain the rollers. Roller 2 drives roller 1, and roller 3 drives roller 4, on groove G1. Roller 2 drives roller 3 on groove G2. All four rollers turn the same way, so all six bottles turn the same way. The groove root is 14 mm, the belt path about 111 mm, and the stretch about 14 %. That grips well enough for this load without loading the bearings hard.
 
@@ -69,7 +69,7 @@ The roll motor is **one of your spare Ender 3 NEMA 17s** (40 mm body, about 0.4 
 
 **Why the belts survive the rocking:** the decks tilt about Y but stack straight up. Pulleys on roller 2 itself (along X) would slide sideways past each other by 90 × sin(tilt), up to 20 mm, and throw the belt. The cross shafts lie along the tilt axis, so rocking only moves them within the belt's own plane. The belt stays vertical and in line, and the shafts stay exactly 90 mm apart.
 
-**Tension:** each belt between levels needs a little take-up for print tolerance. The default is slotted holes where each lifter segment bolts to the one below: slide it up, then clamp. The alternative is a small spring idler on the deck end plate.
+**Tension:** each belt between levels needs a little take-up for print tolerance. The holes where each lifter segment bolts to the one below are slotted: slide it up, then clamp.
 
 **Speed:** the target is 20 RPM at the bottle, which mixes without foaming. Bottle speed is 0.615 × roller speed, so the rollers run at 32.5 RPM. At 200 steps × 16 microsteps that is 32.5 × 3200 / 60 = **1733 Hz** on STEP. Boost runs the bottles at 40 RPM for 2 minutes.
 
@@ -77,12 +77,12 @@ The roll motor is **one of your spare Ender 3 NEMA 17s** (40 mm body, about 0.4 
 
 ## Rocking (end lifters, like a lab roller-rocker)
 
-There is no centre pin. Each deck is carried at its four corners by **vertical lifter bars** at X = ±110 mm, Y = ±62 mm. The −X and +X ends move up and down in opposition, so the deck tilts about its own middle without a physical pivot.
+There is no centre pin. Each deck is carried at its four corners by **vertical lifter bars** at X = ±110 mm, just outside the front and back of the deck. The −X and +X ends move up and down in opposition, so the deck tilts about its own middle without a physical pivot.
 
-- **Lifters:** one printed lifter segment per level (90 mm), bolted end to end. Each lifter slides in a **fixed corner guide rail** at Y = ±70 mm, also one segment per level.
-- **Deck pins:** each deck has four corner ears with pins. The −X pins sit in round holes. The +X pins ride in a short slot, which absorbs the \~3.3 mm change in horizontal length as the deck tilts.
-- **Crankshaft:** one shaft in the 55 mm base carries two cranks set 180° apart, r = 19 mm. Each crank drives a yoke and conrod up to the lifter pair at that end, so each end moves **±19 mm**, about **±10°** of tilt.
-- **Caps-up bias:** the +X (cap) end lifters are 5.8 mm longer, so the decks sit at +3° at mid-stroke. Paint is kept off the dropper tip most of the cycle.
+- **Lifters:** one printed lifter segment per level (90 mm), bolted end to end. Each lifter slides in a **fixed corner guide rail**, also one segment per level. The level 1 lifters are part of the yokes.
+- **Deck pins:** each deck has a boss at each corner of its end plates, 32 mm above the deck floor, for an M4 pin. The −X pins sit in round holes. The +X pins ride in a short slot, which absorbs the \~3.3 mm change in horizontal length as the deck tilts.
+- **Crankshaft:** one 5 mm shaft in the 62 mm base carries two cranks set 180° apart, r = 19 mm. Each crank pin runs in a slot in a yoke (a Scotch yoke) that carries the lifter pair at that end, so each end moves **±19 mm**, about **±10°** of tilt.
+- **Caps-up bias:** the +X (cap) end lifters are 11.5 mm longer than the −X ones, so the decks sit at +3° at mid-stroke. Paint is kept off the dropper tip most of the cycle.
 - **Drive:** the rock motor (Ender NEMA 17) turns the crankshaft through a 20T : 60T GT2 belt, a 3 : 1 reduction.
 - **Identical motion on every level:** all decks hang from the same lifters, so level 1 and level 3 tilt by exactly the same angle at the same instant.
 - **Gravity balance:** the two ends move in opposition, so most of the weight cancels at the crankshaft. The motor mainly fights friction, the roll motor's weight at the −X end and any imbalance.
@@ -110,7 +110,7 @@ The Ender 3 NEMA 17 at 800 mA in StealthChop gives roughly 0.2 Nm usable at 32 R
 **Rock motor**
 
 - A deck plus 6 full bottles is about 250 g, so 3 levels is about 0.75 kg on the lifters, plus the \~280 g roll motor at the −X end of level 1.
-- The ends move in opposition, so the deck weight mostly cancels. Allow about 1.5 N of imbalance plus about 3.3 N from the roll motor, which is about 80 mNm at 19 mm, plus about 40 mNm of guide and conrod friction. That is about 120 mNm at the crankshaft.
+- The ends move in opposition, so the deck weight mostly cancels. Allow about 1.5 N of imbalance plus about 3.3 N from the roll motor, which is about 80 mNm at 19 mm, plus about 40 mNm of guide and yoke friction. That is about 120 mNm at the crankshaft.
 - Through 3 : 1 that is **about 40 mNm at the motor**. An Ender 3 NEMA 17 (\~0.4 Nm) at 500 mA has a large margin, so the rock axis won't skip.
 
 ## Paint handling
@@ -148,8 +148,8 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 | ESP32 DevKitC | 1 | $5 |
 | TMC2209 driver modules (keep these: they are what makes it quiet) | 2 | $10 |
 | Roll motor and rock motor: Ender 3 NEMA 17s | 2 | $0 (owned) |
-| 5 mm to 5 mm coupler (roll motor to roller 2) | 1 | $1 |
-| Rock drive: Ender GT2 20T pulley, **printed 60T pulley**, GT2 200 mm closed loop | 1 set | $1 |
+| GT2 158 mm closed loop (roll motor to roller 2); uses an Ender GT2 20T pulley | 1 | $1 |
+| Rock drive: Ender GT2 20T pulley, **printed 60T pulley**, GT2 158 mm closed loop | 1 set | $1 |
 | Crankshaft: 5 mm steel rod in 625ZZ bearings; crank pins are M5 bolts in 625ZZ (bearings from your stock) | 1 set | $1 |
 | 12 V 2 A wall adapter + DC jack (or any old 12 V brick) | 1 | $6 |
 | MP1584 buck, SS54 diode, fuse | 1 set | $3 |
@@ -166,7 +166,7 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 
 | Part | Qty | Cost |
 | --- | --- | --- |
-| 5 mm bright steel rod (hardware store or AliExpress), cut to 230 mm, as roller shafts | 4 | $4 |
+| 5 mm bright steel rod (hardware store or AliExpress), cut as roller shafts: three 240 mm, one 270 mm (roller 2) | 4 | $4 |
 | 625ZZ (or MR105ZZ) bearings from your stock: 8 in the end plates, 2 on the cross shaft | 10 | $0 (owned) |
 | NBR O-rings 10 × 3 mm, bag of 100 (covers 3 levels + spares) | 24 per level | $1.50 |
 | NBR O-rings 28 × 3 mm (from an assortment box) | 3 | $1 |
@@ -186,17 +186,17 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 **Tradeoffs compared with the premium parts**
 
 - **Shipping:** AliExpress parts take 2 to 4 weeks. Buying the same parts on Amazon roughly doubles the electronics cost.
-- **Roll motor:** the Ender 3 motor has a 40 mm body, so it sticks out 6 mm further and weighs about 60 g more on level 1. It has more torque than the 34 mm motor, so it is fine for 3 levels. Set the roll current to about 800 mA.
+- **Roll motor:** the Ender 3 motor has a 40 mm body, so it is 6 mm longer and weighs about 60 g more on level 1. It has more torque than the 34 mm motor, so it is fine for 3 levels. Set the roll current to about 800 mA.
 - **Shafts:** plain steel rod is less straight and round than ground shaft, so the rollers may run slightly less smoothly. Roll each rod on a sheet of glass and keep the straightest four for each level.
-- **Bearings:** all from your own stock, so nothing to buy. The design uses 5 mm bore bearings: 8 per level for the rollers plus 4 for the crank. 625ZZ (16 mm OD) is the default and makes the roller end plates 1 mm thicker; if you have MR105ZZ (10 mm OD), use those and print the matching end plates. Spin each one and throw out any that feel gritty.
+- **Bearings:** all from your own stock, so nothing to buy. The design uses 5 mm bore bearings: 8 per level for the rollers, 2 per level for the cross shaft in stacks of 2 or 3, and 4 for the crank. 625ZZ (16 mm OD) is the default and makes the roller end plates 1 mm thicker; if you have MR105ZZ (10 mm OD), use those and print the matching end plates. Spin each one and throw out any that feel gritty.
 - **Printed 60T pulley:** fine at this load and speed. Print it in PETG at 0.12 mm layers.
-- **Dropped upgrades:** no AS5600 jam sensor (StallGuard still detects jams), no motor dampers (print TPU pads if you have TPU), a smaller 0.96" OLED, and a 12 V brick instead of USB-C power.
+- **Dropped upgrades:** no AS5600 jam sensor (StallGuard still detects jams), no motor dampers (print TPU pads if you have TPU), the Ender 3 display instead of a new OLED, and a 12 V brick instead of USB-C power.
 - **Kept on purpose:** the TMC2209 drivers and the ESP32. Cheaper A4988 drivers would save about $6 but whine audibly, and quiet running was one of your requirements.
 - **Ender 3 display (now the default):** your Ender 3's 12864 LCD and knob replace the OLED and encoder, which saves about $4 after buying a $0.50 buffer chip. To use the OLED instead, build the firmware with `DISPLAY_ENDER3=0` and set `display = "oled"` in the CAD.
 
 ### Optional upgrades (the earlier premium build)
 
-Buy any of these in place of the matching main-build part if you want the extra smoothness or features. The full premium build is listed for reference.
+Buy any of these in place of the matching main-build part if you want the extra smoothness or features. The full premium build is listed for reference. It was priced before the parts were modelled, so take shaft and belt sizes from the [hardware list](../cad/README.md#hardware-the-printed-parts-need) instead: the crankshaft is now 5 mm, and a belt replaces the roll motor coupler.
 
 **Premium base kit**
 
@@ -247,18 +247,19 @@ Optional: a FYSETC E4 board (ESP32 with 4 TMC2208/2209 drivers onboard, \~$30) c
 
 Default settings for the X1C: PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid infill. Bearing seats are printed 0.1 mm undersize and pressed in.
 
-The STLs and the full print list (with orientations and the hardware each part needs) are in [cad/README.md](../cad/README.md). Revision 3 merged parts to suit the 256 mm X1C bed: 25 parts for base + 1 level, 46 for 2 levels and 67 for 3 (now 25, 49 and 71 with revision 6). Revision 4 adds 45° chamfers to the outer edges and a 0.4 mm elephant-foot relief on every bed face, without touching any fit, sliding or bearing face. Revision 5 adds slotted stop bars (bottles 84 to 96 mm), O-ring rollers, ribbed rail channels, a tunable yoke slot, pockets for the Bambu X1C feet and a cradle for the Ender 3 display. Revision 6 replaces the belt drive between levels with bevel gears and cross shafts, and moves the drive stop bar's front screw clear of the corner rail.
+The STLs and the full print list (with orientations and the hardware each part needs) are in [cad/README.md](../cad/README.md). A build is 26 printed parts for base + 1 level, 50 for 2 levels and 72 for 3, including the display cradle. Revision 3 merged parts to suit the 256 mm X1C bed. Revision 4 adds 45° chamfers to the outer edges and a 0.4 mm elephant-foot relief on every bed face, without touching any fit, sliding or bearing face. Revision 5 adds slotted stop bars (bottles 84 to 96 mm), O-ring rollers, ribbed rail channels, a tunable yoke slot, pockets for the Bambu X1C feet and a cradle for the Ender 3 display. Revision 6 replaces the belt drive between levels with bevel gears and cross shafts, and moves the drive stop bar's front screw clear of the corner rail.
 
 | Part | Qty | Orientation | Notes |
 | --- | --- | --- | --- |
-| Base shell | 1 | floor down | crank towers, rock-motor plate, electronics bay; OLED, encoder and MIX button holes are in its front wall |
+| Base shell | 1 | floor down | crank towers, rock-motor plate, electronics bay; the display ribbon slot and MIX button hole are in its front wall |
+| Display cradle | 1 | on its mounting plate | holds the Ender 3 display; measure your case first |
 | Base lid | 1 | flat | holds the 4 guide rails |
 | Crank arms | 2 (cap, drive) | flat | 100 % infill; the cap arm carries the home flag |
 | Yoke + level 1 lifters | 2 (cap, drive) | flat on the outer face | one U-shaped part per end; the cap pair is 11.5 mm longer for the 3° caps-up bias |
 | 60T rock pulley | 1 | flat | 0.12 mm layers |
 | Guide-rail segment | 4 per level | standing upright | 104 mm at level 1, 90 mm above; tongue joint with one M3 × 30 cross bolt |
 | Lifter segment | 4 per added level | lying flat | 90 mm, slotted lap joint for belt tension |
-| Deck with end plates | 1 per level | tray side down | 244 × 123 mm; bearing seats, deck-pin bosses and cap-end bumpers in one part |
+| Deck with end plates | 1 per level | tray side down | 244 × 128 mm; bearing seats, deck-pin bosses and cap-end bumpers in one part |
 | Stop bars | 2 per level | flat | separate so they can be reprinted for another bottle length |
 | Roller halves | 8 per level (4 drive, 4 cap) | standing on end | 12 mm core; the drive half carries the O-ring groove collar |
 | Roller gear | 1 per level | standing on its hub | roller 2: bevel gear and motor-belt pulley |
@@ -311,23 +312,23 @@ The firmware is in PaintRoller.ino, with a platformio.ini. It uses FastAccelStep
 
 **Base**
 
-1. Press 608ZZ bearings into the base bosses. Fit the 8 mm crankshaft with the 60T pulley and both crank disks, set exactly 180° apart.
-2. Mount the rock motor on dampers with its 20T pulley. Fit the 200 mm loop and tension it by sliding the motor.
-3. Fit the conrods and yokes. Fit the home flag at top dead centre on the +X crank and place the endstop so it trips there.
+1. Press the 625ZZ bearings into the crank towers. Fit the 5 mm crankshaft with the 60T pulley and both crank arms, set exactly 180° apart.
+2. Mount the rock motor with its 20T pulley. Fit the 158 mm loop and tension it by sliding the motor.
+3. Check that the home flag on the +X crank arm trips the endstop at top dead centre. The yokes go in after the lid, in step 5.
 4. Wire the electronics bay to the pinout above. Power up with no motors connected and check 12 V, 5 V and 3V3.
-5. Fit the base lid plate and the first four guide-rail segments.
+5. Fit the base lid. Drop the two yokes in through its slots, with a bearing in each yoke slot, and push the M5 crank pins through the crank arms. Then fit the first four guide-rail segments.
 
 **Level 1**
 
 6. Press the 625ZZ bearings into the deck's end plates from inside the tray. Roll six 10 × 3 O-rings into the grooves of each roller (three per half), lay the halves in, and push each rod through from outside. Then fit the stop bars, slide them against a bottle and tighten.
 7. Fit the three O-rings: 2→1 and 3→4 on G1, 2→3 on G2.
-8. Mount the roll motor bracket at −X and couple the Ender 3 motor to roller 2.
+8. Fit the roller gear to roller 2. Mount the roll motor bracket at −X with the Ender 3 motor, and fit the 158 mm belt between them. For a stack of 2 or 3 levels, also fit the belt gear and drive box, with the belt for the next level already looped on (see the [CAD assembly notes](../cad/README.md#assembly-notes)).
 9. The level 1 lifters are part of the two yoke parts (the +X one is longer for the caps-up bias). Pin the deck to them.
 10. Run the motor cable up the −X rail with a service loop.
 
-**Adding a level (the same for levels 2, 3 and 4)**
+**Adding a level (the same for levels 2 and 3)**
 
-11. Lift off the top lid frame. Stack four more 90 mm rail segments onto the dovetails.
+11. Lift off the top lid frame. Stack four more 90 mm rail segments onto the tongues, with an M3 × 30 cross bolt through each joint.
 12. Bolt four lifter segments onto the tops of the ones below, leaving the screws loose in their slots.
 13. Pin the new deck into the lifters. Loop a GT2 220 belt over the cross shaft of the level below and the cross shaft of the new deck, on the free plane (V1 for level 2, V2 for level 3).
 14. Slide the new lifter segments up until the belt is snug (it should deflect about 4 mm with a light finger), then tighten.
@@ -351,7 +352,7 @@ The firmware is in PaintRoller.ino, with a platformio.ini. It uses FastAccelStep
 - [ ] The Wi-Fi page loads at 192.168.4.1 and its buttons work, if Wi-Fi is on.
 - [ ] Leak test: one bottle of water with a loose cap for one session leaves only the drip tray wet.
 
-* [ ] With the stack parked, every bottle on every level can be lifted out by hand from the front or the cap end without touching the level above.
+* [ ] With the stack parked, every bottle on every level can be lifted out by hand without touching the level above.
 * [ ] With 3 levels and all 18 bottles loaded, the roll motor doesn't skip at 40 RPM boost.
 
 ## v2 ideas
@@ -361,6 +362,6 @@ The firmware is in PaintRoller.ino, with a platformio.ini. It uses FastAccelStep
 - Spring-loaded belt idlers, so adding a level needs no tension adjustment.
 - Pogo-pin or magnetic deck pins for tool-free deck removal and cleaning.
 - A small app or Home Assistant integration over MQTT, with a schedule per paint set.
-- Load cell or AS5600 trend logging, to warn before a roller sleeve wears.
+- Load cell or AS5600 trend logging, to warn before a roller O-ring wears.
 - A clear acrylic dust cover over the stack.
 - An injection-friendly redesign of the deck and lifters if you want to make several.
