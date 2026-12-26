@@ -6,7 +6,7 @@ mkdir -p stl
 for p in base_shell base_lid crank_arm_cap crank_arm_drive pulley_60T \
          yoke_lifter_cap yoke_lifter_drive rail_L1 rail lifter \
          deck stop_bar_drive stop_bar_centre roller_drive roller_cap \
-         double_pulley motor_bracket belt_guard lid_frame display_cradle fit_test; do
+         roller_gear belt_gear motor_bracket drive_box lid_frame display_cradle fit_test; do
   echo "== $p"
   openscad -q -D "part=\"$p\"" -o "stl/$p.stl" paint_roller.scad
 done
