@@ -6,13 +6,13 @@
     * ONE motor (spare Ender 3 NEMA17 + TMC2209), fixed in the base, does
       everything. It turns one vertical shaft behind the levels, and the shaft:
         - turns the crankshaft through a worm. Two cranks 180 deg apart drive
-          the lifter bars at the two ends of the stack, so the cap end rises
-          while the drive end falls (+/-19 mm, about +/-10 deg), like a lab
-          roller-rocker. Every level hangs on the same lifters.
+          the frames at the two ends of the stack, so the cap end rises
+          while the drive end falls (+/-17 mm, about +/-10 deg), like a lab
+          roller-rocker. Every level hangs on the same frames.
         - turns roller 4 of every level through a second worm at each level
           (up to 3 levels). Small gears link rollers 4, 3 and 2.
-      The gearing is fixed: 9 roller turns per rock. At 20 rpm bottle speed
-      that is one rock every 16.6 s.
+      The gearing is fixed: 7.5 roller turns per rock. At 20 rpm bottle
+      speed that is one rock every 13.8 s.
     * It runs forward for RUN seconds, decelerates, pauses for PAUSE seconds,
       then runs in reverse, and repeats. The rock reverses too, which makes no
       difference to the bottles.
@@ -20,20 +20,22 @@
       motor keeps turning until the crankshaft is caps-up (home switch on the
       crank), then switches off. The worm holds the levels there. A new session starts every INTERVAL minutes
       (0 = only when you ask for one).
-    * MIX button: short press = start a session now, long press = BOOST
-      (faster rolling for BOOST seconds, e.g. before a painting session).
-    * Rotary encoder: click = open menu / edit / save, turn = scroll / change,
-      hold (on the status screen) = start or stop a session.
+    * No display is needed. Join the Wi-Fi network "PaintRoller" and open
+      http://192.168.4.1 to start, stop and change the settings (ENABLE_WIFI).
+    * The ESP32 board's own BOOT button does the same by hand: short press =
+      start, stop, or clear a fault; long press = BOOST (faster rolling for
+      BOOST seconds). A button from GPIO4 to GND works the same way.
+    * On-board LED: on = running, blinking = fault.
+    * A display and knob are optional, see DISPLAY_TYPE.
     * Settings are stored in ESP32 flash (NVS) and survive power loss.
-    * Optional Wi-Fi access point with a small web page (ENABLE_WIFI).
-    * Optional jam detection using the TMC2209 StallGuard value (off by default,
-      calibrate first - see the design doc's test checklist).
+    * Optional jam detection using the TMC2209 StallGuard value. It needs the
+      driver's UART wired (USE_TMC_UART). Calibrate it first - see the design
+      doc's test checklist.
 
   Libraries (Arduino Library Manager or PlatformIO):
     * FastAccelStepper  (gin66)       - hardware step generation on ESP32
-    * TMCStepper        (teemuatlut)  - UART configuration of the TMC2209
-    * U8g2              (olikraus)    - display: the stock Ender 3 12864 (ST7920) by default,
-                                        or a 0.96" SSD1306 OLED with DISPLAY_ENDER3=0
+    * TMCStepper        (teemuatlut)  - only with USE_TMC_UART=1
+    * U8g2              (olikraus)    - only with a display
   Board: "ESP32 Dev Module" (ESP32-WROOM-32 DevKitC, 38-pin).
 
   NOTE: this sketch has not been built with the real libraries or run on
@@ -44,16 +46,28 @@
 
 #include <Arduino.h>
 #include <Preferences.h>
+
+// Display: 0 = none (default), 1 = stock Ender 3 12864 display and its knob on the
+// EXP1 ribbon (ST7920 over SPI, through a 74HCT125 buffer), 2 = SSD1306 OLED + KY-040.
+#ifndef DISPLAY_TYPE
+#define DISPLAY_TYPE 0
+#endif
+
+// TMC2209 UART: 0 = not wired (default). Tie MS1 and MS2 to VIO for 16 microsteps and
+// set the current with the module's trim pot. 1 = wired: the firmware sets the current
+// and can detect jams. Tie MS1 and MS2 to GND.
+#ifndef USE_TMC_UART
+#define USE_TMC_UART 0
+#endif
+
+#include <FastAccelStepper.h>
+#if USE_TMC_UART
+#include <TMCStepper.h>
+#endif
+#if DISPLAY_TYPE
 #include <Wire.h>
 #include <U8g2lib.h>
-#include <FastAccelStepper.h>
-#include <TMCStepper.h>
 #include "driver/gpio.h"
-
-// Display: 1 = stock Ender 3 12864 display and its knob on the EXP1 ribbon
-// (ST7920 over SPI, through a 74HCT125 buffer), 0 = SSD1306 OLED + KY-040.
-#ifndef DISPLAY_ENDER3
-#define DISPLAY_ENDER3 1
 #endif
 
 #ifndef ENABLE_WIFI
@@ -72,10 +86,9 @@ const char* AP_PASS = "changeme123";   // >= 8 chars. CHANGE THIS.
 constexpr uint8_t PIN_MOTOR_STEP = 25;
 constexpr uint8_t PIN_MOTOR_DIR  = 26;
 constexpr uint8_t PIN_MOTOR_EN   = 27;   // TMC2209 EN is active LOW
-// GPIO 32, 33 and 13 are free (they drove the rock motor before revision 7).
 constexpr uint8_t PIN_TMC_RX    = 16;   // Serial2 RX  <- PDN_UART
 constexpr uint8_t PIN_TMC_TX    = 17;   // Serial2 TX  -> 1k resistor -> PDN_UART
-#if DISPLAY_ENDER3
+#if DISPLAY_TYPE == 1
 // Ender 3 display EXP1 ribbon (Marlin CR10_STOCKDISPLAY pin names):
 //   EXP1-1 BEEPER, 2 BTN_ENC, 3 BTN_EN1, 5 BTN_EN2, 6 LCD_D4 (SCK),
 //   7 LCD_RS (CS), 8 LCD_EN (MOSI), 9 GND, 10 5V.
@@ -87,24 +100,25 @@ constexpr uint8_t PIN_BEEPER    = 14;   //           -> HCT125 -> EXP1-1
 constexpr uint8_t PIN_ENC_A     = 19;   // EXP1-3 BTN_EN1
 constexpr uint8_t PIN_ENC_B     = 21;   // EXP1-5 BTN_EN2
 constexpr uint8_t PIN_ENC_SW    = 22;   // EXP1-2 BTN_ENC (knob click)
-#else
+#elif DISPLAY_TYPE == 2
 constexpr uint8_t PIN_SDA       = 21;   // OLED
 constexpr uint8_t PIN_SCL       = 22;
 constexpr uint8_t PIN_ENC_A     = 18;   // KY-040 CLK
 constexpr uint8_t PIN_ENC_B     = 19;   // KY-040 DT
 constexpr uint8_t PIN_ENC_SW    = 23;   // KY-040 SW
 #endif
-constexpr uint8_t PIN_MIX_BTN   = 4;    // momentary to GND
-constexpr uint8_t PIN_HOME_SW   = 34;   // input-only pin: fit external 10k pull-up to 3V3
-constexpr uint8_t PIN_LED       = 2;    // on-board LED = "running"
+constexpr uint8_t PIN_BOOT_BTN  = 0;    // the board's own BOOT button
+constexpr uint8_t PIN_MIX_BTN   = 4;    // optional extra button to GND, same job
+constexpr uint8_t PIN_HOME_SW   = 32;   // endstop to GND, internal pull-up
+constexpr uint8_t PIN_LED       = 2;    // on-board LED: on = running, blinking = fault
 
 // ---------------------------------------------------------------------------
 // Mechanics - change these if you change the hardware
 // ---------------------------------------------------------------------------
 constexpr float    BOTTLE_DIA_MM     = 26.0f;  // measured bottle body diameter
-constexpr float    ROLLER_DIA_MM     = 16.0f;  // roller OD over the grip sleeve
-constexpr float    MOTOR_PER_ROLLER  = (35.0f / 33.0f) * (10.0f / 3.0f); // motor 33T:35T shaft, 3-start worm:10T roller gear = 3.535
-constexpr float    ROLLER_PER_ROCK   = 30.0f * 3.0f / 10.0f;  // one-start worm on the same shaft, 30T crank wheel = 9
+constexpr float    ROLLER_DIA_MM     = 16.0f;  // roller OD over the O-rings
+constexpr float    MOTOR_PER_ROLLER  = (35.0f / 33.0f) * (12.0f / 3.0f); // motor 33T:35T shaft, 3-start worm:12T roller gear = 4.242
+constexpr float    ROLLER_PER_ROCK   = 30.0f * 3.0f / 12.0f;  // one-start worm on the same shaft, 30T crank wheel = 7.5
 constexpr uint16_t MICROSTEPS        = 16;     // TMC2209 interpolates to 256 anyway
 constexpr uint32_t STEPS_PER_REV     = 200UL * MICROSTEPS;
 constexpr bool     DIR_INVERT        = false;  // flip if "FWD" turns the wrong way
@@ -119,8 +133,8 @@ constexpr int      HOME_TRIGGERED_LEVEL = HIGH;  // check in the test checklist
 constexpr float    R_SENSE           = 0.11f;
 constexpr uint8_t  ADDR_MOTOR        = 0b00;   // MS1=GND MS2=GND
 
-constexpr uint32_t MOTOR_ACCEL       = 1800;   // steps/s^2, gentle = quiet
-constexpr int      PARK_RPM          = 10;     // bottle speed while looking for the home switch (one rock = 37 s)
+constexpr uint32_t MOTOR_ACCEL       = 4000;   // steps/s^2, about 2 s to full speed
+constexpr int      PARK_RPM          = 10;     // bottle speed while looking for the home switch (one rock = 28 s)
 constexpr uint32_t HOME_TIMEOUT_MS   = 60000;  // give up parking after this (> one rock at PARK_RPM)
 
 // ---------------------------------------------------------------------------
@@ -196,9 +210,11 @@ MenuItem menu[] = {
   {"Every",         "every", &cfg.intervalMin,   0, 1440, 15, "min", Action::None},
   {"Boost speed",   "brpm",  &cfg.boostRpm,     10,   60,  1, "rpm", Action::None},
   {"Boost time",    "bsec",  &cfg.boostSec,     30,  600, 10, "s",   Action::None},
+#if USE_TMC_UART
   {"Motor current", "ma",    &cfg.motormA,     300, 1200, 50, "mA",  Action::None},
   {"Jam detect",    "jam",   &cfg.stallOn,       0,    1,  1, "",    Action::None},
   {"Jam threshold", "jamt",  &cfg.stallThresh,   0,  255,  1, "",    Action::None},
+#endif
   {"> Mix now",     nullptr, nullptr, 0, 0, 0, "", Action::MixNow},
   {"> Boost",       nullptr, nullptr, 0, 0, 0, "", Action::Boost},
   {"> Stop",        nullptr, nullptr, 0, 0, 0, "", Action::Stop},
@@ -210,19 +226,23 @@ constexpr int MENU_LEN = sizeof(menu) / sizeof(menu[0]);
 // ---------------------------------------------------------------------------
 // Hardware objects
 // ---------------------------------------------------------------------------
-#if DISPLAY_ENDER3
+#if DISPLAY_TYPE == 1
 U8G2_ST7920_128X64_F_HW_SPI oled(U8G2_R0, PIN_LCD_CS, U8X8_PIN_NONE);   // VSPI: SCK 18, MOSI 23
 
 // Short beep on the Ender 3 display's buzzer (driven like Marlin does, with a tone).
 void beep(uint16_t ms = 15, uint16_t hz = 2500) { tone(PIN_BEEPER, hz, ms); }
-#else
+#elif DISPLAY_TYPE == 2
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+#endif
+#if DISPLAY_TYPE != 1
 void beep(uint16_t = 15, uint16_t = 2500) {}
 #endif
 FastAccelStepperEngine engine;
 FastAccelStepper* motor = nullptr;
+#if USE_TMC_UART
 TMC2209Stepper drv(&Serial2, R_SENSE, ADDR_MOTOR);
-bool drvOk = false;
+#endif
+bool drvOk = false;         // true once the driver answers on its UART
 
 // ---------------------------------------------------------------------------
 // State machine
@@ -257,7 +277,9 @@ bool homeTriggered() {
 }
 
 void applyCurrent() {
+#if USE_TMC_UART
   if (drvOk) drv.rms_current(cfg.motormA);
+#endif
 }
 
 void motorOn()  { motor->enableOutputs();  digitalWrite(PIN_LED, HIGH); }
@@ -328,6 +350,7 @@ void updateParking() {
   }
 }
 
+#if USE_TMC_UART
 // Jam detection: StallGuard falls toward 0 as load rises. Only checked while
 // cruising (not accelerating) in a run phase. The one motor also carries the
 // rocking, so the reading rises and falls once per rock: calibrate over a full one.
@@ -347,6 +370,9 @@ void checkStall() {
     stallCount = 0;
   }
 }
+#else
+void checkStall() {}
+#endif
 
 void updateMotion() {
   uint32_t now = millis();
@@ -393,6 +419,7 @@ void applyLiveChanges() {
 // ---------------------------------------------------------------------------
 // Inputs: rotary encoder (interrupt driven) and two buttons
 // ---------------------------------------------------------------------------
+#if DISPLAY_TYPE
 volatile int16_t encRaw = 0;
 volatile uint8_t encState = 0;
 
@@ -413,6 +440,7 @@ int readEncoder() {
   interrupts();
   return detents;
 }
+#endif
 
 enum class BtnEvent : uint8_t { None, Short, Long };
 
@@ -442,8 +470,11 @@ struct Button {
   }
 };
 
+#if DISPLAY_TYPE
 Button encBtn(PIN_ENC_SW);
+#endif
 Button mixBtn(PIN_MIX_BTN);
+Button bootBtn(PIN_BOOT_BTN);
 
 // ---------------------------------------------------------------------------
 // User interface
@@ -472,16 +503,30 @@ void runAction(Action a) {
   }
 }
 
+// MIX or BOOT, short press: start when idle, stop when running, clear a fault.
+// Long press: boost.
+void buttonPress(BtnEvent e) {
+  if (e == BtnEvent::Short) runAction(mode == Mode::Idle ? Action::MixNow : Action::Stop);
+  if (e == BtnEvent::Long)  runAction(Action::Boost);
+}
+
+#if !DISPLAY_TYPE
+void handleInputs() {
+  buttonPress(mixBtn.update());
+  buttonPress(bootBtn.update());
+}
+#else
 void handleInputs() {
   int turn = readEncoder();
   BtnEvent eb = encBtn.update();
   BtnEvent mb = mixBtn.update();
+  BtnEvent bb = bootBtn.update();
+  if (mb == BtnEvent::None) mb = bb;
   if (turn || eb != BtnEvent::None || mb != BtnEvent::None) lastInputAt = millis();
   if (eb != BtnEvent::None || mb != BtnEvent::None) beep();
 
   // MIX button works from any screen
-  if (mb == BtnEvent::Short) runAction(Action::MixNow);
-  if (mb == BtnEvent::Long)  runAction(Action::Boost);
+  buttonPress(mb);
 
   switch (ui) {
     case Ui::Status:
@@ -528,6 +573,7 @@ void handleInputs() {
     ui = Ui::Status;
   }
 }
+#endif
 
 const char* modeName() {
   switch (mode) {
@@ -540,6 +586,7 @@ const char* modeName() {
   return "?";
 }
 
+#if DISPLAY_TYPE
 const char* phaseName() {
   switch (phase) {
     case Phase::RunFwd: return "Forward";
@@ -590,7 +637,7 @@ void drawStatus() {
     oled.drawStr(0, 28, "Parking caps up...");
   }
 
-  snprintf(line, sizeof line, "SG:%d %s", lastSG, drvOk ? "" : "DRIVER?");
+  snprintf(line, sizeof line, "SG:%d %s", lastSG, drvOk || !USE_TMC_UART ? "" : "DRIVER?");
   oled.drawStr(0, 52, line);
   oled.drawStr(0, 63, "Click=menu Hold=go/stop");
 }
@@ -623,6 +670,9 @@ void drawScreen() {
   if (ui == Ui::Status) drawStatus(); else drawMenu();
   oled.sendBuffer();
 }
+#else
+void drawScreen() {}
+#endif
 
 // ---------------------------------------------------------------------------
 // Optional Wi-Fi page: join "PaintRoller" and browse to http://192.168.4.1
@@ -636,7 +686,9 @@ void handleRoot() {
                "label{display:flex;justify-content:space-between;margin:6px 0}input{width:90px}"
                "a.b{display:inline-block;padding:8px 14px;margin:4px;background:#333;color:#fff;border-radius:6px;text-decoration:none}"
                "</style></head><body><h2>Paint Roller</h2>");
-  h += "<p>Status: <b>"; h += modeName(); h += "</b></p>";
+  h += "<p>Status: <b>"; h += modeName();
+  if (mode == Mode::Fault) { h += ": "; h += faultMsg; h += " (press Stop to clear)"; }
+  h += "</b></p>";
   h += F("<p><a class=b href='/mix'>Mix now</a><a class=b href='/boost'>Boost</a><a class=b href='/stop'>Stop</a></p>"
          "<form action='/set'>");
   for (int i = 0; i < MENU_LEN; i++) {
@@ -678,6 +730,7 @@ void setupWifi() {
 // ---------------------------------------------------------------------------
 // Setup and loop
 // ---------------------------------------------------------------------------
+#if USE_TMC_UART
 bool initDriver(TMC2209Stepper& d, uint16_t mA) {
   d.begin();
   d.pdn_disable(true);        // PDN_UART pin is used for UART, not power-down
@@ -695,36 +748,44 @@ bool initDriver(TMC2209Stepper& d, uint16_t mA) {
   d.SGTHRS(0);                // we poll SG_RESULT instead of using DIAG
   return d.test_connection() == 0;
 }
+#endif
 
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_LED, OUTPUT);
+  pinMode(PIN_MIX_BTN, INPUT_PULLUP);
+  pinMode(PIN_BOOT_BTN, INPUT_PULLUP);
+  pinMode(PIN_HOME_SW, INPUT_PULLUP);
+#if DISPLAY_TYPE
   pinMode(PIN_ENC_A, INPUT_PULLUP);
   pinMode(PIN_ENC_B, INPUT_PULLUP);
   pinMode(PIN_ENC_SW, INPUT_PULLUP);
-  pinMode(PIN_MIX_BTN, INPUT_PULLUP);
-  pinMode(PIN_HOME_SW, INPUT);              // GPIO34 has no internal pull-up
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_A), encISR, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_B), encISR, CHANGE);
+#endif
 
   loadSettings();
 
-#if DISPLAY_ENDER3
+#if DISPLAY_TYPE == 1
   pinMode(PIN_BEEPER, OUTPUT);
   oled.setBusClock(600000);                 // the ST7920 is slow; 600 kHz is safe through the buffer
-#else
+#elif DISPLAY_TYPE == 2
   Wire.begin(PIN_SDA, PIN_SCL);
 #endif
+#if DISPLAY_TYPE
   oled.begin();
   oled.clearBuffer();
   oled.setFont(u8g2_font_6x10_tf);
   oled.drawStr(0, 20, "Paint Roller v1");
   oled.drawStr(0, 36, "Starting...");
   oled.sendBuffer();
+#endif
 
+#if USE_TMC_UART
   Serial2.begin(115200, SERIAL_8N1, PIN_TMC_RX, PIN_TMC_TX);
   drvOk = initDriver(drv, cfg.motormA);
   Serial.printf("TMC2209 %s\n", drvOk ? "OK" : "NOT FOUND");
+#endif
 
   engine.init();
   motor = engine.stepperConnectToPin(PIN_MOTOR_STEP);
@@ -750,6 +811,7 @@ void loop() {
   handleInputs();
   updateMotion();
   drawScreen();
+  if (mode == Mode::Fault) digitalWrite(PIN_LED, millis() / 250 % 2);   // blink
 #if ENABLE_WIFI
   server.handleClient();
 #endif
