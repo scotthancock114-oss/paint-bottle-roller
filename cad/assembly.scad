@@ -19,7 +19,11 @@ module level(n) deck_place(n) {
     color("DimGray") for (y = roller_ys) xcyl(y == roller_ys[1] ? -150 : -120, 120, y, roller_z, 5, 16);
     color("Black") for (y = roller_ys, x = concat(ring_x_drive, ring_x_cap))   // 10 x 3 O-rings the bottles ride on
         translate([x, y, roller_z]) rotate([0,90,0]) rotate_extrude($fn=32) translate([(oring_root+3)/2, 0]) circle(d=3, $fn=12);
-    if (n < levels) color("LightSteelBlue") belt_guard();
+    if (levels > 1) {                                                         // cross-shaft drive to the next level
+        color("LightSteelBlue") drive_box();
+        color("Gold") translate([gear_x, cross_y0, roller_z]) rotate([-90,0,0]) rotate([0,0,180/gear_n]) belt_gear_local();
+        color("DimGray") ycyl(gear_x, -57.5, 7.5, roller_z, 5, 16);
+    }
     if (n == 1) {
         color("SkyBlue") motor_bracket();
         color("Black") box(motor_face_x-40, motor_face_x, motor_y-21, motor_y+21, roller_z-21, roller_z+21);

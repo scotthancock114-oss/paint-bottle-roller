@@ -55,7 +55,7 @@ How the merged parts print without supports:
 
 - **Stop bars** stay as separate parts, so you can reprint them for a different bottle length without reprinting the deck. The 26 × 92 mm bottle size is still a guess.
 - **Rail segments** stay separate. Fixing the first rails to the base lid would block the deck-pin bolts during assembly.
-- **Motor bracket and belt guard** stay separate, because they print in different orientations and the bracket only goes on level 1.
+- **Motor bracket and belt guard** (now the drive box) stay separate, because they print in different orientations and the bracket only goes on level 1.
 - **Each roller stays in two pieces**, because a single 227 mm, 12 mm-wide roller standing on end would wobble as it printed.
 
 This revision also fixes a clash from revision 2: roller 1's drive collar ran 0.5 mm into the front lip. The lip now has a 21 mm clearance groove there.
@@ -103,6 +103,24 @@ Six changes, all made in `paint_roller.scad`. Nothing here has been test printed
 
 **Ender 3 display and knob.** `display = "ender3"` (the default) replaces the OLED window and encoder hole with a ribbon-cable slot and two screw holes. A new part, `display_cradle`, bolts to the front of the base and holds the stock Ender 3 display in its own case, leaning back 15°. The case slides in from the top and is held by 45° bevelled lips. There is a pocket behind it for the connector. The MIX button moves to the left end of the front wall (X = −100). **The case size (`disp_w`, `disp_h`, `disp_d` = 100 × 62 × 26 mm) is a guess. Measure your display and set these before you print the cradle.** Set `display = "oled"` to go back to the OLED.
 
+## Revision 6: drive between levels and stop-bar clearance
+
+![Drive end with the covers see-through: bevel gears, cross shafts and the belt between levels](rev6_drive.png)
+
+Moving the revision 5 parts through a full rock cycle showed three clashes. This revision fixes them.
+
+**The belt between levels now stays in line.** The levels stack straight up but tilt together, so a belt round pulleys on roller 2 (shafts along X) was pulled sideways by 90 mm × sin(tilt): up to 20 mm one way and 11 mm the other, on a 6 mm belt. Each level now has a short **cross shaft along Y**, the tilt axis. A 1:1 pair of 16-tooth bevel gears links roller 2 to it, and the GT2 220 belt runs between cross shafts. Rocking only moves those pulleys within the belt's own plane, their spacing stays exactly 90 mm, and there is still one roll motor.
+
+- `roller_gear` replaces `double_pulley` on roller 2. It has the pulley for the roll motor belt and one bevel gear.
+- `belt_gear` goes on the cross shaft. It has the mating bevel gear and two pulleys, V1 (level 1 to 2, Y = −37.5) and V2 (level 2 to 3, Y = −46).
+- `drive_box` replaces `belt_guard`. It holds the cross shaft in two 625ZZ bearings, covers the gears and pulleys, and bolts to the end plate with four M3 screws. The belt itself is open for about 50 mm between boxes. A stack of 2 or 3 levels needs one box and one `belt_gear` on every level. A single level needs neither.
+
+**The drive stop bar clears the corner rail.** In revision 5 its front post overlapped the front −X rail and lifter by about 7 × 4.5 mm. The front screw is now on a foot 14 mm inboard, so nothing in front of the deck comes near the rail. The bottle range is still 84 to 96 mm.
+
+**The motor bracket clears the motor pulley.** The side web was 1 mm into the pulley's hub, so it now stops above it.
+
+**Checks.** All 22 STLs are closed solids. With 3 levels, the moving parts were checked against each other, the belts, the rails, the lid and the base every 15° of crank angle, with the stop bar at both ends and the middle of its travel. Nothing overlaps, and the smallest gap between a deck and the rails is 0.5 mm. The gears turn through a full tooth without interference, with about 0.5 mm of backlash. Nothing has been test printed. Print `roller_gear` and `belt_gear` first and check that they mesh freely.
+
 ## Print list
 
 PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every part fits a 256 × 256 mm bed (the largest is the 250 × 160 mm base shell). No part needs supports.
@@ -133,8 +151,9 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | `stop_bar_centre` | 1 | Centre stop between the two bottles in each valley, slides 12 mm |
 | `roller_drive` | 4 | Drive half of each roller: 12 mm core with three bottle O-ring grooves and the drive O-ring collar (G1, G2, M3 grub). 118.5 mm, standing on the core end. Use a brim |
 | `roller_cap` | 4 | Cap half of each roller: 12 mm core with three bottle O-ring grooves and the end spacer. 108.5 mm, standing on the core end. Use a brim |
-| `double_pulley` | 1 | GT2 20T × 2 on roller 2 (V1 and V2), 0.12 mm layers |
-| `belt_guard` | 1 | Levels 1 and 2 only (not the top level) |
+| `roller_gear` | 1 | Bevel gear and motor-belt pulley on roller 2. Stands on its hub, 0.12 mm layers, 100 % infill |
+| `belt_gear` | 1 | Bevel gear and two belt pulleys on the cross shaft. Stands on its pulley end, 0.12 mm layers, 100 % infill. Not needed for a single level |
+| `drive_box` | 1 | Cross-shaft bearings and cover. Prints roof down. Not needed for a single level |
 
 ### Extra parts for levels 2 and 3
 
@@ -148,21 +167,23 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | Item | Where | Qty |
 | --- | --- | --- |
 | 5 mm rod, 240 mm | Rollers 1, 3, 4 | 3 per level |
-| 5 mm rod, 270 mm | Roller 2 (carries the double pulley) | 1 per level |
+| 5 mm rod, 270 mm | Roller 2 (carries `roller_gear`) | 1 per level |
+| 5 mm rod, 65 mm | Cross shaft (stacks of 2 or 3) | 1 per level |
 | 5 mm rod, 202 mm | Crankshaft | 1 |
-| 625ZZ (or MR105ZZ) | 8 per level, 2 crankshaft, 2 crank pins | |
+| 625ZZ (or MR105ZZ) | 8 per level + 2 per level for the cross shaft, 2 crankshaft, 2 crank pins | |
 | M5 × 20 bolt + nut + 2 washers | Crank pins | 2 |
 | M4 × 20 SHCS + nut | Deck pins | 4 per level |
-| M3 grub screw + nut | Collars, pulleys, crank arms | 4 per level + 1 per level (pulley) + 3 |
+| M3 grub screw + nut | Collars, pulleys, crank arms | 4 per level + 1 per level (`roller_gear`) + 3 |
+| M3 × 6 grub screw | `belt_gear`, threads into the plastic | 1 per level |
 | M3 countersunk × 8 to 12 | Lifter laps, lid | 8 per lap joint + 6 |
 | M3 × 30 + nut | Rail stacking joints (cross bolts) | 4 per level + 4 |
 | M3 × 30 | Stop bars, front (up from under the deck) | 2 per level |
-| M3 × 8 to 16 | Stop bars (back), bracket, guard, PCB, display cradle (2) | ~18 |
+| M3 × 8 to 16 | Stop bars (back), bracket, drive box (4 per level), PCB, display cradle (2) | ~18 + 4 per level |
 | Bambu X1C rubber feet, 28 × 9 mm | Base floor pockets | 4 (owned) |
 | 74HCT125 + 10-pin IDC socket or the Ender ribbon | Ender 3 display | 1 |
 | GT2 6 mm closed loop, 158 mm | Rock drive (motor 20T to 60T) | 1 |
 | GT2 6 mm closed loop, 158 mm | Roll motor 20T to roller 2 (level 1) | 1 |
-| GT2 6 mm closed loop, 220 mm | Roller 2 to roller 2 between levels | 1 per added level |
+| GT2 6 mm closed loop, 220 mm | Cross shaft to cross shaft between levels | 1 per added level |
 | NBR O-ring 10 × 3 mm | Bottle rings on the roller cores | 24 per level |
 | NBR O-ring 28 × 3 mm | Roller chain | 3 per level |
 
@@ -175,7 +196,7 @@ Turning the concept into parts moved some numbers. Everything is a parameter, so
 - **The caps-up bias is split ±5.8 mm** (the +X lifters are 11.5 mm longer than the −X ones). The doc's "+X pair 5.8 mm longer" gives only 1.5°; this gives the intended 3°.
 - **Deck is 244 mm long** (was 228) so two 92 mm bottles, the drive collars and three domed stops fit with about 3.7 mm spare per bottle. It still fits the bed.
 - **The roll motor drives roller 2 through a GT2 158 mm loop** instead of a shaft coupler. The coupler, the V1 pulley and the motor shaft didn't fit in line. The belt version is shorter and uses the second Ender 20T pulley and a $1 belt. Overall length with the motor is about 320 mm.
-- **The two GT2 20T pulleys on roller 2 are one printed part** (`double_pulley`), saving about $2 per level. Two bought pulleys still work on a longer roller 2 rod.
+- **The GT2 20T pulleys on each level are printed as part of the two gears** (`roller_gear` and `belt_gear`), saving about $2 per level.
 - **The rock drive uses a GT2 158 mm loop** (was 200) so the rock motor fits inside the base, and the crankshaft is 5 mm rod in 625ZZ, matching the low-cost BOM (the assembly steps still said 8 mm / 608ZZ).
 - **The deck pins sit 32 mm above the deck floor**, above the rollers, in bosses on the end plates.
 
@@ -183,6 +204,7 @@ Turning the concept into parts moved some numbers. Everything is a parameter, so
 
 - The crank arms are set exactly 180° apart with their grub screws. File a small flat on the shaft for each grub.
 - Lifter segments overlap by 20 mm. The upper segment has slotted holes: slide it up until the GT2 belt between levels is snug, then tighten the countersunk M3s.
+- **Cross shaft (stacks of 2 or 3):** fit `roller_gear` to roller 2. Press two bearings into the drive box from inside and bolt the box to the end plate. Pass the belt for the level above down through the roof slot and round its pulley on `belt_gear` (V1 for level 1 to 2, V2 for level 2 to 3). Bring `belt_gear` up from below into mesh and push the 65 mm rod through from outside. Slide `belt_gear` until the teeth mesh with a little play, then tighten both grubs.
 - Rails stack with a tongue in a notch and one M3 × 30 bolt across each joint. The lid frame just sits on the top tongues.
 - Fit the rollers before the stop bars. Press the 8 bearings into the end-plate seats from inside the tray, roll the 10 × 3 O-rings into the core grooves, lay each roller's two halves in place (drive half at −X), then push the rod in from outside through the −X bearing, both halves and the +X bearing. Tighten the collar grub, then fit the stop bars: back screw through the wall slot, front M3 × 30 up through the post slot. Set them against a bottle and tighten.
 - The yoke + lifter U drops in from above through the lid slots. Fit the crank-pin bearing in its slot and push the M5 bolt through the crank arm.

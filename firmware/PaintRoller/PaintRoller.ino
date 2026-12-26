@@ -4,8 +4,8 @@
   ===========================================================================
   What it does
     * ROLL motor (spare Ender 3 NEMA17 + TMC2209) rides on level 1 and turns roller 2 of
-      that level directly. O-rings link the 4 rollers in each level, and a GT2
-      220 mm belt on roller 2 carries the drive up to each module stacked above
+      that level. O-rings link the 4 rollers in each level, and a 1:1 bevel
+      pair with a GT2 220 mm belt between cross shafts carries the drive up to each module stacked above
       (90 mm level pitch, up to 3 levels), so one motor spins every bottle. It runs forward for RUN seconds,
       decelerates, pauses for PAUSE seconds, then runs in reverse, and repeats.
     * ROCK motor (NEMA17 + TMC2209) sits in the base and turns a crankshaft
@@ -101,7 +101,7 @@ constexpr uint8_t PIN_LED       = 2;    // on-board LED = "running"
 // ---------------------------------------------------------------------------
 constexpr float    BOTTLE_DIA_MM     = 26.0f;  // measured bottle body diameter
 constexpr float    ROLLER_DIA_MM     = 16.0f;  // roller OD over the grip sleeve
-constexpr float    ROLL_MOTOR_PER_ROLLER = 1.0f; // motor is direct on a roller; level-to-level belts are 20T:20T
+constexpr float    ROLL_MOTOR_PER_ROLLER = 1.0f; // motor to roller is 20T:20T; level-to-level bevels and belts are 1:1
 constexpr float    ROCK_MOTOR_PER_CRANK  = 3.0f; // 20T motor pulley : 60T crankshaft pulley
 constexpr uint16_t MICROSTEPS        = 16;     // TMC2209 interpolates to 256 anyway
 constexpr uint32_t STEPS_PER_REV     = 200UL * MICROSTEPS;

@@ -8,7 +8,7 @@ A modular, 3D-printed roller-rocker that keeps miniature paint mixed. It works l
 
 - **Modular, up to 3 levels.** Start with a base plus 1 or 2 levels and add more later. Each level holds 6 bottles (3 valleys, 2 bottles end to end, caps toward the loading end), so the maximum is 18 bottles.
 - **Load by hand.** Levels sit 90 mm apart, which leaves about 49 mm of hand room above the bottles. The front and cap end of every level are open. There are no drawers.
-- **One roll motor on level 1** drives every level. A spare Ender 3 NEMA 17 turns roller 2 directly; O-rings link the rollers within a level and GT2 220 mm loops carry the drive up to the next level.
+- **One roll motor on level 1** drives every level. A spare Ender 3 NEMA 17 turns roller 2 through a short belt; O-rings link the rollers within a level, and bevel gears with GT2 220 mm loops carry the drive up to the next level.
 - **One rock motor in the base** turns a crankshaft with two cranks 180° apart. Four lifter bars carry every deck at its corners, so each end moves ±19 mm (about ±10°, with a +3° caps-up bias) and every level gets identical motion.
 - **Footprint** 260 × 152 mm (about 296 mm long with the roll motor). Heights are about 149 / 239 / 329 mm for 1 / 2 / 3 levels.
 - **Electronics:** ESP32 DevKitC, 2 × TMC2209 (UART, StealthChop for quiet running), your Ender 3's 12864 display and knob (0.96" OLED optional), MIX button, 12 V supply.

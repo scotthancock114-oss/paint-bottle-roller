@@ -26,7 +26,7 @@ Axes: **X** is the bottle axis, with the caps toward +X (the loading end) and th
 | --- | --- | --- |
 | Base (fixed) | 260 × 152 × 55 mm | Rock motor, crankshaft with 2 cranks, lifter yokes, home switch, electronics, OLED, encoder and MIX button on the front |
 | Rock clearance | 20 mm | Room for the deck ends to drop 19 mm |
-| Level module (rocks) | 228 × 115 mm deck, 90 mm pitch | 4 rollers, 6 bottles, drip tray floor with a low front lip, 4 lifter segments, 4 guide-rail segments, 2 GT2 pulleys on roller 2 |
+| Level module (rocks) | 228 × 115 mm deck, 90 mm pitch | 4 rollers, 6 bottles, drip tray floor with a low front lip, 4 lifter segments, 4 guide-rail segments, bevel gears and a cross shaft for the belt between levels |
 | Lid | Frame on the 4 rails | Holds the rail tops square, with 20 mm of headroom; open in the middle |
 
 How the X length adds up: two bottles end to end take 192 mm, the end walls 8 mm and the drive zone (O-rings and pulleys) 22 mm. The lifters and rails sit at X = ±110 mm. The level 1 roll motor (an Ender 3 NEMA 17 with a 40 mm body, plus coupler) sticks out about 40 mm further at the drive end.
@@ -61,13 +61,13 @@ Here D = 26 mm is the bottle, d = 16 mm is the roller (a 12 mm core with 10 × 3
 
 ## Roll drive (one motor for every level)
 
-The roll motor is **one of your spare Ender 3 NEMA 17s** (40 mm body, about 0.4 Nm holding). It is mounted on the **level 1 deck** at the −X end and coupled directly to **roller 2**. It rocks with the deck, so no flexible coupling is needed between a fixed motor and a moving roller. At 3 levels it has about 4× torque margin (see Torque). A new 34 mm motor (\~$12) is an optional upgrade that is 6 mm shorter and lighter.
+The roll motor is **one of your spare Ender 3 NEMA 17s** (40 mm body, about 0.4 Nm holding). It is mounted on the **level 1 deck** at the −X end and coupled directly to **roller 2**. It rocks with the deck, so no flexible coupling is needed between a fixed motor and a moving roller. At 3 levels it has about 3.7× torque margin (see Torque). A new 34 mm motor (\~$12) is an optional upgrade that is 6 mm shorter and lighter.
 
 **Inside a level:** 28 × 3 mm NBR O-rings chain the rollers. Roller 2 drives roller 1, and roller 3 drives roller 4, on groove G1. Roller 2 drives roller 3 on groove G2. All four rollers turn the same way, so all six bottles turn the same way. The groove root is 14 mm, the belt path about 111 mm, and the stretch about 14 %. That grips well enough for this load without loading the bearings hard.
 
-**Between levels:** roller 2 in every level carries two GT2 20T pulleys, on planes V1 (X ≈ −116) and V2 (X ≈ −123). A closed **GT2 6 mm × 220 mm** loop links roller 2 of one level to roller 2 of the next. Its centre distance is C = (220 − 40) / 2 = **90 mm**, exactly the level pitch. Level 1→2 runs on V1 and 2→3 on V2, so no pulley carries two belts.
+**Between levels:** at the −X end, a 1 : 1 pair of printed bevel gears (16 teeth, module 1.5) turns the drive from roller 2 onto a short **cross shaft along Y**. The cross shaft runs in two 625ZZ bearings in a printed drive box and carries two GT2 20T pulleys, V1 (Y = −37.5) and V2 (Y = −46). A closed **GT2 6 mm × 220 mm** loop links the cross shaft of one level to the next. Its centre distance is C = (220 − 40) / 2 = **90 mm**, exactly the level pitch. Level 1→2 runs on V1 and 2→3 on V2, so no pulley carries two belts. Every level has the same gears, so every roller turns the same way at the same speed.
 
-**Why the belts survive the rocking:** every deck hangs on the same lifter bars, so all decks tilt identically and the distance between roller 2 axes never changes. The belts never stretch and relax.
+**Why the belts survive the rocking:** the decks tilt about Y but stack straight up. Pulleys on roller 2 itself (along X) would slide sideways past each other by 90 × sin(tilt), up to 20 mm, and throw the belt. The cross shafts lie along the tilt axis, so rocking only moves them within the belt's own plane. The belt stays vertical and in line, and the shafts stay exactly 90 mm apart.
 
 **Tension:** each belt between levels needs a little take-up for print tolerance. The default is slotted holes where each lifter segment bolts to the one below: slide it up, then clamp. The alternative is a small spring idler on the deck end plate.
 
@@ -102,9 +102,10 @@ The default rock period is 20 s per cycle (adjustable 10 to 120 s), which is 3 R
 | 3 O-rings, hysteresis (\~2 mNm each) | 6 mNm | 18 mNm |
 | Rolling resistance, 6 bottles on NBR O-rings | \~3 mNm | 9 mNm |
 | GT2 loops between levels (\~3 mNm each) |  | 6 mNm |
-| **Total at roller 2** |  | **\~45 mNm** |
+| Bevel gears and cross-shaft bearings (\~3 mNm per level, estimated) | 3 mNm | 9 mNm |
+| **Total at roller 2** |  | **\~54 mNm** |
 
-The Ender 3 NEMA 17 at 800 mA in StealthChop gives roughly 0.2 Nm usable at 32 RPM, about **4× margin** at 3 levels and 6× at 2 levels. A new 34 mm motor would give about 3.3×, and a 23 mm pancake only about 2.2× at 3 levels.
+The Ender 3 NEMA 17 at 800 mA in StealthChop gives roughly 0.2 Nm usable at 32 RPM, about **3.7× margin** at 3 levels and about 5× at 2 levels. A new 34 mm motor would give about 2.8×, and a 23 mm pancake only about 1.8× at 3 levels.
 
 **Rock motor**
 
@@ -166,13 +167,14 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 | Part | Qty | Cost |
 | --- | --- | --- |
 | 5 mm bright steel rod (hardware store or AliExpress), cut to 230 mm, as roller shafts | 4 | $4 |
-| 625ZZ (or MR105ZZ) bearings from your stock, in the printed end plates | 8 | $0 (owned) |
+| 625ZZ (or MR105ZZ) bearings from your stock: 8 in the end plates, 2 on the cross shaft | 10 | $0 (owned) |
 | NBR O-rings 10 × 3 mm, bag of 100 (covers 3 levels + spares) | 24 per level | $1.50 |
 | NBR O-rings 28 × 3 mm (from an assortment box) | 3 | $1 |
-| GT2 20T pulleys, 5 mm bore (steel, bulk) | 2 | $2 |
+| GT2 20T pulleys: printed as part of the two bevel gears | 2 | $0 |
+| 5 mm rod, 65 mm, for the cross shaft (offcut) | 1 | $0.50 |
 | GT2 6 mm 220 mm closed loop | 1 | $1 |
 | M4 bolts as corner pins, screws from the Ender | 1 lot | $1 |
-| PETG for deck, lifter and rail segments (\~250 g) |  | $5 |
+| PETG for deck, lifter and rail segments, gears and drive box (\~320 g) |  | $6.50 |
 | **Per-level total** |  | **\~$15.50** |
 
 | Stack | Budget | Premium |
@@ -245,7 +247,7 @@ Optional: a FYSETC E4 board (ESP32 with 4 TMC2208/2209 drivers onboard, \~$30) c
 
 Default settings for the X1C: PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid infill. Bearing seats are printed 0.1 mm undersize and pressed in.
 
-The STLs and the full print list (with orientations and the hardware each part needs) are in [cad/README.md](../cad/README.md). Revision 3 merged parts to suit the 256 mm X1C bed: 25 parts for base + 1 level, 46 for 2 levels and 67 for 3. Revision 4 adds 45° chamfers to the outer edges and a 0.4 mm elephant-foot relief on every bed face, without touching any fit, sliding or bearing face. Revision 5 adds slotted stop bars (bottles 84 to 96 mm), O-ring rollers, ribbed rail channels, a tunable yoke slot, pockets for the Bambu X1C feet and a cradle for the Ender 3 display.
+The STLs and the full print list (with orientations and the hardware each part needs) are in [cad/README.md](../cad/README.md). Revision 3 merged parts to suit the 256 mm X1C bed: 25 parts for base + 1 level, 46 for 2 levels and 67 for 3 (now 25, 49 and 71 with revision 6). Revision 4 adds 45° chamfers to the outer edges and a 0.4 mm elephant-foot relief on every bed face, without touching any fit, sliding or bearing face. Revision 5 adds slotted stop bars (bottles 84 to 96 mm), O-ring rollers, ribbed rail channels, a tunable yoke slot, pockets for the Bambu X1C feet and a cradle for the Ender 3 display. Revision 6 replaces the belt drive between levels with bevel gears and cross shafts, and moves the drive stop bar's front screw clear of the corner rail.
 
 | Part | Qty | Orientation | Notes |
 | --- | --- | --- | --- |
@@ -259,9 +261,10 @@ The STLs and the full print list (with orientations and the hardware each part n
 | Deck with end plates | 1 per level | tray side down | 244 × 123 mm; bearing seats, deck-pin bosses and cap-end bumpers in one part |
 | Stop bars | 2 per level | flat | separate so they can be reprinted for another bottle length |
 | Roller halves | 8 per level (4 drive, 4 cap) | standing on end | 12 mm core; the drive half carries the O-ring groove collar |
-| Double 20T pulley | 1 per level | standing on end | roller 2, V1 and V2 belts |
+| Roller gear | 1 per level | standing on its hub | roller 2: bevel gear and motor-belt pulley |
+| Belt gear | 1 per level in a stack of 2 or 3 | standing on the pulley end | cross shaft: bevel gear, V1 and V2 pulleys |
 | Roll motor bracket | 1 | top face down | level 1 only |
-| Belt guard | 1 per level below the top | on its back | covers the GT2 loop |
+| Drive box | 1 per level in a stack of 2 or 3 | roof down | holds the cross shaft and covers the gears |
 | Top lid frame | 1 | flat | sits on the top rail tongues |
 
 Print time is roughly 9 h for the base kit and 7 h per level.
@@ -326,9 +329,9 @@ The firmware is in PaintRoller.ino, with a platformio.ini. It uses FastAccelStep
 
 11. Lift off the top lid frame. Stack four more 90 mm rail segments onto the dovetails.
 12. Bolt four lifter segments onto the tops of the ones below, leaving the screws loose in their slots.
-13. Pin the new deck into the lifters. Loop a GT2 220 belt over roller 2 of the level below and roller 2 of the new deck, on the free plane (V1 for level 2, V2 for level 3).
+13. Pin the new deck into the lifters. Loop a GT2 220 belt over the cross shaft of the level below and the cross shaft of the new deck, on the free plane (V1 for level 2, V2 for level 3).
 14. Slide the new lifter segments up until the belt is snug (it should deflect about 4 mm with a light finger), then tighten.
-15. Fit the belt guard and put the lid back on. No wiring is needed. Stop at 3 levels.
+15. Check that the bevel gears turn freely and put the lid back on. No wiring is needed. Stop at 3 levels.
 
 ## Test checklist
 
