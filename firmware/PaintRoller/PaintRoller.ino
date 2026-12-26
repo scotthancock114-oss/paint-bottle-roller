@@ -4,16 +4,15 @@
   ===========================================================================
   What it does
     * ONE motor (spare Ender 3 NEMA17 + TMC2209), fixed in the base, does
-      everything. It turns a jackshaft, and the jackshaft:
+      everything. It turns one vertical shaft behind the levels, and the shaft:
         - turns the crankshaft through a worm. Two cranks 180 deg apart drive
           the lifter bars at the two ends of the stack, so the cap end rises
           while the drive end falls (+/-19 mm, about +/-10 deg), like a lab
           roller-rocker. Every level hangs on the same lifters.
-        - drives roller 2 of level 1 through a belt to the level's tilt axis.
-          O-rings link the 4 rollers in each level, and a belt between cross
-          shafts carries the drive up to each level above (up to 3 levels).
-      The gearing is fixed: 10 roller turns per rock. At 20 rpm bottle speed
-      that is one rock every 18.5 s.
+        - turns roller 4 of every level through a second worm at each level
+          (up to 3 levels). Small gears link rollers 4, 3 and 2.
+      The gearing is fixed: 9 roller turns per rock. At 20 rpm bottle speed
+      that is one rock every 16.6 s.
     * It runs forward for RUN seconds, decelerates, pauses for PAUSE seconds,
       then runs in reverse, and repeats. The rock reverses too, which makes no
       difference to the bottles.
@@ -104,8 +103,8 @@ constexpr uint8_t PIN_LED       = 2;    // on-board LED = "running"
 // ---------------------------------------------------------------------------
 constexpr float    BOTTLE_DIA_MM     = 26.0f;  // measured bottle body diameter
 constexpr float    ROLLER_DIA_MM     = 16.0f;  // roller OD over the grip sleeve
-constexpr float    MOTOR_PER_ROLLER  = (32.0f / 20.0f) * (36.0f / 20.0f); // motor 20T:32T jackshaft 20T:36T, then 1:1 = 2.88
-constexpr float    ROLLER_PER_ROCK   = 18.0f * 20.0f / 36.0f;  // 18:1 worm on the same jackshaft = 10
+constexpr float    MOTOR_PER_ROLLER  = (35.0f / 33.0f) * (10.0f / 3.0f); // motor 33T:35T shaft, 3-start worm:10T roller gear = 3.535
+constexpr float    ROLLER_PER_ROCK   = 30.0f * 3.0f / 10.0f;  // one-start worm on the same shaft, 30T crank wheel = 9
 constexpr uint16_t MICROSTEPS        = 16;     // TMC2209 interpolates to 256 anyway
 constexpr uint32_t STEPS_PER_REV     = 200UL * MICROSTEPS;
 constexpr bool     DIR_INVERT        = false;  // flip if "FWD" turns the wrong way
