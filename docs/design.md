@@ -12,7 +12,7 @@ The design is now a modular, lab-style roller-rocker. You start with a base plus
 | Base + 2 levels | 12 | about 239 mm |
 | Base + 3 levels (maximum) | 18 | about 329 mm |
 
-The footprint is 260 × 152 mm, or about 296 mm long including the roll motor on level 1. The main (low-cost) build reuses your Ender 3 parts and costs about **$73 for 1 level, $90 for 2 and $107 for 3** (see BOM). A live 3D model is in [Paint Bottle Roller v1](https://claude.ai/artifact/DkSobUsx3h77cGNqXTJV6U).
+The footprint is 260 × 152 mm, or about 296 mm long including the roll motor on level 1. The main (low-cost) build reuses your Ender 3 parts and costs about **$68 for 1 level, $83 for 2 and $99 for 3** (see BOM). A live 3D model is in [Paint Bottle Roller v1](https://claude.ai/artifact/DkSobUsx3h77cGNqXTJV6U).
 
 I'm still assuming a 26 × 92 mm bottle. Please measure one, because it sets the deck length.
 
@@ -52,7 +52,7 @@ Each level has 4 rollers, 16 mm in diameter at 29 mm pitch, running the length o
 \sin\theta = \frac{p/2}{(D+d)/2} = \frac{14.5}{21} = 0.690 \;\Rightarrow\; \theta = 43.7^\circ \qquad h = \sqrt{21^2 - 14.5^2} = 15.2\ \text{mm}
 ```
 
-Here D = 26 mm is the bottle, d = 16 mm is the roller (a 12 mm core with a silicone or TPU sleeve), p = 29 mm is the pitch, and h is the height of the bottle centre above the roller centres.
+Here D = 26 mm is the bottle, d = 16 mm is the roller (a 12 mm core with 10 × 3 mm O-rings in grooves), p = 29 mm is the pitch, and h is the height of the bottle centre above the roller centres.
 
 - **Gaps:** neighbouring bottles are p − D = 3 mm apart, so the labels never touch. The 13 mm gap between rollers is far too small for a bottle to fall through.
 - **Other bottle sizes:** a 24 mm bottle sits at 46.5° with a 5 mm gap, and a 27 mm bottle at 42.4° with a 2 mm gap. Both work.
@@ -100,7 +100,7 @@ The default rock period is 20 s per cycle (adjustable 10 to 120 s), which is 3 R
 | --- | --- | --- |
 | 8 × 625ZZ bearing drag (\~0.5 mNm each) | 4 mNm | 12 mNm |
 | 3 O-rings, hysteresis (\~2 mNm each) | 6 mNm | 18 mNm |
-| Rolling resistance, 6 bottles on silicone | \~3 mNm | 9 mNm |
+| Rolling resistance, 6 bottles on NBR O-rings | \~3 mNm | 9 mNm |
 | GT2 loops between levels (\~3 mNm each) |  | 6 mNm |
 | **Total at roller 2** |  | **\~45 mNm** |
 
@@ -118,7 +118,7 @@ The Ender 3 NEMA 17 at 800 mA in StealthChop gives roughly 0.2 Nm usable at 32 R
 - **Leaks:** all caps point to +X and the deck is biased +3° caps up, so paint sits away from the dropper tip. Close caps firmly. Parking always ends caps up.
 - **Drip trays:** each deck floor is a shallow tray under the rollers, so a leak stays on its own level and wipes out.
 - **No walking off:** bottles touch axis-centred bumpers at both ends of each valley. Reversing direction each cycle also cancels creep.
-- **No label wear:** bottles ride on soft silicone sleeves, all rollers turn at the same surface speed, and the O-ring chain means nothing slips against the label.
+- **No label wear:** bottles ride on soft NBR O-rings, all rollers turn at the same surface speed, and the O-ring chain means nothing slips against the label.
 - **Is rocking needed?** Rolling alone keeps pigment suspended, but it leaves a ring of settled paint near the shoulder and the tip. A slow rock moves the agitator balls end to end and clears it. Rocking can be switched off in the menu.
 
 ## BOM
@@ -152,13 +152,14 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 | Crankshaft: 5 mm steel rod in 625ZZ bearings; crank pins are M5 bolts in 625ZZ (bearings from your stock) | 1 set | $1 |
 | 12 V 2 A wall adapter + DC jack (or any old 12 V brick) | 1 | $6 |
 | MP1584 buck, SS54 diode, fuse | 1 set | $3 |
-| 0.96" SSD1306 OLED, KY-040 encoder, push button | 1 each | $5 |
+| Display: your Ender 3 12864 display and knob (owned), 74HCT125 buffer, push button | 1 each | $1 |
 | Ender endstop (home switch) | 1 | $0 (owned) |
 | Perfboard, JST plugs, wire, resistors | 1 lot | $5 |
 | M3 heat-set inserts (screws from the Ender) | 1 lot | $4 |
+| Rubber feet: the four Bambu X1C feet you have | 4 | $0 (owned) |
 | 316 stainless 6 mm balls, pack of 100 (covers 3 levels) | 1 | $6 |
 | PETG for base, rails and lid (\~400 g) |  | $8 |
-| **Base kit total** |  | **\~$56** |
+| **Base kit total** |  | **\~$52** |
 
 **Per-level kit**
 
@@ -166,19 +167,19 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 | --- | --- | --- |
 | 5 mm bright steel rod (hardware store or AliExpress), cut to 230 mm, as roller shafts | 4 | $4 |
 | 625ZZ (or MR105ZZ) bearings from your stock, in the printed end plates | 8 | $0 (owned) |
-| Silicone tube 12 × 16 mm (AliExpress) | 0.8 m | $3 |
+| NBR O-rings 10 × 3 mm, bag of 100 (covers 3 levels + spares) | 24 per level | $1.50 |
 | NBR O-rings 28 × 3 mm (from an assortment box) | 3 | $1 |
 | GT2 20T pulleys, 5 mm bore (steel, bulk) | 2 | $2 |
 | GT2 6 mm 220 mm closed loop | 1 | $1 |
 | M4 bolts as corner pins, screws from the Ender | 1 lot | $1 |
 | PETG for deck, lifter and rail segments (\~250 g) |  | $5 |
-| **Per-level total** |  | **\~$17** |
+| **Per-level total** |  | **\~$15.50** |
 
 | Stack | Budget | Premium |
 | --- | --- | --- |
-| 1 level (6 bottles) | **\~$73** | \~$172 |
-| 2 levels (12 bottles) | **\~$90** | \~$219 |
-| 3 levels (18 bottles) | **\~$107** | \~$266 |
+| 1 level (6 bottles) | **\~$68** | \~$172 |
+| 2 levels (12 bottles) | **\~$83** | \~$219 |
+| 3 levels (18 bottles) | **\~$99** | \~$266 |
 
 **Tradeoffs compared with the premium parts**
 
@@ -189,7 +190,7 @@ All bearings come from your own stock, so the BOM buys none. It also reuses the 
 - **Printed 60T pulley:** fine at this load and speed. Print it in PETG at 0.12 mm layers.
 - **Dropped upgrades:** no AS5600 jam sensor (StallGuard still detects jams), no motor dampers (print TPU pads if you have TPU), a smaller 0.96" OLED, and a 12 V brick instead of USB-C power.
 - **Kept on purpose:** the TMC2209 drivers and the ESP32. Cheaper A4988 drivers would save about $6 but whine audibly, and quiet running was one of your requirements.
-- **Even cheaper:** your Ender 3's LCD with its built-in knob could replace the OLED and encoder (saving about $5). The firmware would need its display and pin settings changed, which I can do if you want.
+- **Ender 3 display (now the default):** your Ender 3's 12864 LCD and knob replace the OLED and encoder, which saves about $4 after buying a $0.50 buffer chip. To use the OLED instead, build the firmware with `DISPLAY_ENDER3=0` and set `display = "oled"` in the CAD.
 
 ### Optional upgrades (the earlier premium build)
 
@@ -244,7 +245,7 @@ Optional: a FYSETC E4 board (ESP32 with 4 TMC2208/2209 drivers onboard, \~$30) c
 
 Default settings for the X1C: PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid infill. Bearing seats are printed 0.1 mm undersize and pressed in.
 
-The STLs and the full print list (with orientations and the hardware each part needs) are in [cad/README.md](../cad/README.md). Revision 3 merged parts to suit the 256 mm X1C bed: 25 parts for base + 1 level, 46 for 2 levels and 67 for 3.
+The STLs and the full print list (with orientations and the hardware each part needs) are in [cad/README.md](../cad/README.md). Revision 3 merged parts to suit the 256 mm X1C bed: 25 parts for base + 1 level, 46 for 2 levels and 67 for 3. Revision 4 adds 45° chamfers to the outer edges and a 0.4 mm elephant-foot relief on every bed face, without touching any fit, sliding or bearing face. Revision 5 adds slotted stop bars (bottles 84 to 96 mm), O-ring rollers, ribbed rail channels, a tunable yoke slot, pockets for the Bambu X1C feet and a cradle for the Ender 3 display.
 
 | Part | Qty | Orientation | Notes |
 | --- | --- | --- | --- |
@@ -267,7 +268,9 @@ Print time is roughly 9 h for the base kit and 7 h per level.
 
 ## Electronics, wiring and pinout
 
-**Power:** a 12 V 2 A brick (or a USB-C PD trigger as an upgrade) → 2 A fuse → SS54 reverse diode → 12 V bus for both TMC2209 VM pins, with a 100 µF capacitor at each driver. The MP1584 buck makes 5 V for the ESP32 VIN. The OLED, encoder, driver VIO and the optional AS5600 run from the ESP32 3V3.
+**Power:** a 12 V 2 A brick (or a USB-C PD trigger as an upgrade) → 2 A fuse → SS54 reverse diode → 12 V bus for both TMC2209 VM pins, with a 100 µF capacitor at each driver. The MP1584 buck makes 5 V for the ESP32 VIN. The driver VIO and the optional AS5600 run from the ESP32 3V3. The Ender 3 display runs from 5 V (EXP1-10). Its ST7920 needs 5 V logic, so SCK, MOSI, CS and the beeper go through a 74HCT125 powered from 5 V. Before wiring the knob lines (EXP1-2, 3 and 5) straight to the ESP32, power the display alone and measure them. If they sit at 5 V, the board pulls them up to 5 V, so add a 10 k / 20 k divider on each.
+
+**Ender 3 EXP1 pinout** (Marlin `CR10_STOCKDISPLAY`): 1 beeper, 2 knob click, 3 encoder A, 4 not used, 5 encoder B, 6 LCD SCK, 7 LCD CS, 8 LCD MOSI, 9 GND, 10 5 V.
 
 **Drivers:** both TMC2209s share one UART line. ESP32 TX goes through a 1 k resistor to both PDN\_UART pins, and RX connects directly. Roll is address 0 (MS1 and MS2 to GND) and rock is address 1 (MS1 to 3V3). R\_sense is 0.11 Ω. Both run in StealthChop.
 
@@ -278,8 +281,10 @@ Print time is roughly 9 h for the base kit and 7 h per level.
 | Roll STEP / DIR / EN | 25 / 26 / 27 | TMC2209 #0 (EN active low) |
 | Rock STEP / DIR / EN | 32 / 33 / 13 | TMC2209 #1 |
 | TMC UART RX / TX | 16 / 17 | both PDN\_UART (TX via 1 k) |
-| OLED SDA / SCL | 21 / 22 | 0.96" SSD1306 OLED (optional AS5600 on the same bus) |
-| Encoder A / B / switch | 18 / 19 / 23 | KY-040 CLK / DT / SW |
+| LCD SCK / MOSI / CS | 18 / 23 / 5 | via 74HCT125 to EXP1-6 / EXP1-8 / EXP1-7 (ST7920 over SPI) |
+| Beeper | 14 | via 74HCT125 to EXP1-1 |
+| Encoder A / B / click | 19 / 21 / 22 | EXP1-3 / EXP1-5 / EXP1-2 |
+| Display power | 5 V / GND | EXP1-10 / EXP1-9 |
 | MIX button | 4 | momentary to GND |
 | Home switch | 34 | Ender endstop, 10 k pull-up to 3V3; NC, so pressed reads HIGH |
 | Running LED | 2 | onboard LED |
@@ -290,7 +295,7 @@ With a FYSETC E4 instead, use its onboard X and Y drivers and its fixed pins, an
 
 The firmware is in PaintRoller.ino, with a platformio.ini. It uses FastAccelStepper, TMCStepper, U8g2, Preferences and WebServer. **It has not been compiled yet**, so expect a small fix or two on the first build.
 
-- **One roll axis drives every level**, so the firmware does not change when you add a level. Only the roll current might: 800 mA by default for the Ender 3 motor. The display is a 0.96" SSD1306; for a 1.3" SH1106, swap the one-line display constructor.
+- **One roll axis drives every level**, so the firmware does not change when you add a level. Only the roll current might: 800 mA by default for the Ender 3 motor. The display is the stock Ender 3 12864 (ST7920, U8g2 hardware SPI at 600 kHz), and the buzzer beeps on each click. Build with `DISPLAY_ENDER3=0` for the 0.96" SSD1306 OLED and KY-040.
 - **Rock axis:** continuous crank rotation. Step rate = 3200 × 3 / period. The default period is 20 s.
 - **Cycle:** run forward, ramp, pause, run reverse, ramp, pause, repeat for the session length. Then park caps up and wait for the next interval (default 10 min every 6 h).
 - **Controls:** turn the encoder to scroll and click to edit. On the status screen, a long press starts a session when idle and stops one that is running. The MIX button starts a session, and a long press on MIX starts boost (40 RPM for 2 min).
@@ -311,7 +316,7 @@ The firmware is in PaintRoller.ino, with a platformio.ini. It uses FastAccelStep
 
 **Level 1**
 
-6. Press the 625ZZ bearings into the deck's end plates from inside the tray. Sleeve the eight roller halves with silicone, lay them in, and push each rod through from outside. Then screw on the stop bars.
+6. Press the 625ZZ bearings into the deck's end plates from inside the tray. Roll six 10 × 3 O-rings into the grooves of each roller (three per half), lay the halves in, and push each rod through from outside. Then fit the stop bars, slide them against a bottle and tighten.
 7. Fit the three O-rings: 2→1 and 3→4 on G1, 2→3 on G2.
 8. Mount the roll motor bracket at −X and couple the Ender 3 motor to roller 2.
 9. The level 1 lifters are part of the two yoke parts (the +X one is longer for the caps-up bias). Pin the deck to them.

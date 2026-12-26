@@ -29,7 +29,8 @@
   Libraries (Arduino Library Manager or PlatformIO):
     * FastAccelStepper  (gin66)       - hardware step generation on ESP32
     * TMCStepper        (teemuatlut)  - UART configuration of the TMC2209
-    * U8g2              (olikraus)    - 0.96" SSD1306 OLED (for a 1.3" SH1106, swap the constructor below)
+    * U8g2              (olikraus)    - display: the stock Ender 3 12864 (ST7920) by default,
+                                        or a 0.96" SSD1306 OLED with DISPLAY_ENDER3=0
   Board: "ESP32 Dev Module" (ESP32-WROOM-32 DevKitC, 38-pin).
 
   NOTE: this sketch has not been compiled or run on hardware yet. Expect to
@@ -44,6 +45,12 @@
 #include <FastAccelStepper.h>
 #include <TMCStepper.h>
 #include "driver/gpio.h"
+
+// Display: 1 = stock Ender 3 12864 display and its knob on the EXP1 ribbon
+// (ST7920 over SPI, through a 74HCT125 buffer), 0 = SSD1306 OLED + KY-040.
+#ifndef DISPLAY_ENDER3
+#define DISPLAY_ENDER3 1
+#endif
 
 #ifndef ENABLE_WIFI
 #define ENABLE_WIFI 1          // set to 0 to build without the web page
@@ -66,11 +73,25 @@ constexpr uint8_t PIN_ROCK_DIR  = 33;
 constexpr uint8_t PIN_ROCK_EN   = 13;
 constexpr uint8_t PIN_TMC_RX    = 16;   // Serial2 RX  <- PDN_UART (both drivers)
 constexpr uint8_t PIN_TMC_TX    = 17;   // Serial2 TX  -> 1k resistor -> PDN_UART
+#if DISPLAY_ENDER3
+// Ender 3 display EXP1 ribbon (Marlin CR10_STOCKDISPLAY pin names):
+//   EXP1-1 BEEPER, 2 BTN_ENC, 3 BTN_EN1, 5 BTN_EN2, 6 LCD_D4 (SCK),
+//   7 LCD_RS (CS), 8 LCD_EN (MOSI), 9 GND, 10 5V.
+// SCK, MOSI, CS and the beeper go through a 74HCT125 powered from 5 V.
+constexpr uint8_t PIN_LCD_SCK   = 18;   // VSPI SCK  -> HCT125 -> EXP1-6
+constexpr uint8_t PIN_LCD_MOSI  = 23;   // VSPI MOSI -> HCT125 -> EXP1-8
+constexpr uint8_t PIN_LCD_CS    = 5;    //           -> HCT125 -> EXP1-7 (ST7920 CS is active high; GPIO5 is a strapping pin, but the HCT125 input does not load it at boot)
+constexpr uint8_t PIN_BEEPER    = 14;   //           -> HCT125 -> EXP1-1
+constexpr uint8_t PIN_ENC_A     = 19;   // EXP1-3 BTN_EN1
+constexpr uint8_t PIN_ENC_B     = 21;   // EXP1-5 BTN_EN2
+constexpr uint8_t PIN_ENC_SW    = 22;   // EXP1-2 BTN_ENC (knob click)
+#else
 constexpr uint8_t PIN_SDA       = 21;   // OLED
 constexpr uint8_t PIN_SCL       = 22;
 constexpr uint8_t PIN_ENC_A     = 18;   // KY-040 CLK
 constexpr uint8_t PIN_ENC_B     = 19;   // KY-040 DT
 constexpr uint8_t PIN_ENC_SW    = 23;   // KY-040 SW
+#endif
 constexpr uint8_t PIN_MIX_BTN   = 4;    // momentary to GND
 constexpr uint8_t PIN_HOME_SW   = 34;   // input-only pin: fit external 10k pull-up to 3V3
 constexpr uint8_t PIN_LED       = 2;    // on-board LED = "running"
@@ -198,7 +219,15 @@ constexpr int MENU_LEN = sizeof(menu) / sizeof(menu[0]);
 // ---------------------------------------------------------------------------
 // Hardware objects
 // ---------------------------------------------------------------------------
+#if DISPLAY_ENDER3
+U8G2_ST7920_128X64_F_HW_SPI oled(U8G2_R0, PIN_LCD_CS, U8X8_PIN_NONE);   // VSPI: SCK 18, MOSI 23
+
+// Short beep on the Ender 3 display's buzzer (driven like Marlin does, with a tone).
+void beep(uint16_t ms = 15, uint16_t hz = 2500) { tone(PIN_BEEPER, hz, ms); }
+#else
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+void beep(uint16_t = 15, uint16_t = 2500) {}
+#endif
 FastAccelStepperEngine engine;
 FastAccelStepper* roll = nullptr;
 FastAccelStepper* rock = nullptr;
@@ -465,6 +494,7 @@ void handleInputs() {
   BtnEvent eb = encBtn.update();
   BtnEvent mb = mixBtn.update();
   if (turn || eb != BtnEvent::None || mb != BtnEvent::None) lastInputAt = millis();
+  if (eb != BtnEvent::None || mb != BtnEvent::None) beep();
 
   // MIX button works from any screen
   if (mb == BtnEvent::Short) runAction(Action::MixNow);
@@ -696,7 +726,12 @@ void setup() {
 
   loadSettings();
 
+#if DISPLAY_ENDER3
+  pinMode(PIN_BEEPER, OUTPUT);
+  oled.setBusClock(600000);                 // the ST7920 is slow; 600 kHz is safe through the buffer
+#else
   Wire.begin(PIN_SDA, PIN_SCL);
+#endif
   oled.begin();
   oled.clearBuffer();
   oled.setFont(u8g2_font_6x10_tf);
