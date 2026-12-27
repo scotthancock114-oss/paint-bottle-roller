@@ -28,10 +28,10 @@ Axes: **X** is the bottle axis, with the caps toward +X. **Y** is depth, with th
 
 | Part | Size | Contents |
 | --- | --- | --- |
-| Base (fixed) | 232 × 187 × 62 mm, corner guides to 86 mm | The motor, the foot of the shaft with its worm, the crankshaft and the home switch |
+| Base (fixed) | 241 × 187 × 62 mm, corner guides to 86 mm | The motor, the foot of the shaft with its worm, the crankshaft and the home switch |
 | Rock clearance | 30 mm | Room for the −X end of level 1 at the bottom of its stroke |
-| Level (rocks) | 223 × 135 mm deck, 90 mm pitch | 4 rollers, 6 bottles, drip tray floor, bottle stops, link gears and a worm on the shaft |
-| Frames (move up and down) | One at each end, at X = ±97 mm | A printed beam with a socket at each end, holding two uprights of 2020 extrusion. The levels bolt to the uprights |
+| Level (rocks) | 232 × 135 mm deck, 90 mm pitch | 4 rollers, 6 bottles, drip tray floor, bottle stops, link gears and a worm on the shaft |
+| Frames (move up and down) | One at each end, at X = ±101.5 mm | A printed beam with a socket at each end, holding two uprights of 2020 extrusion. The levels bolt to the uprights |
 
 Each level leaves about 48 mm between the top of a bottle and the underside of the level above.
 
@@ -43,7 +43,7 @@ The 90 mm level pitch replaces the pull-out drawers from the previous revision. 
 - **Front valley:** lift the bottle straight up and out.
 - **Middle and back valleys:** lift the bottle about 20 mm so it clears the rollers, then slide it forward over the front rollers. The 48 mm of hand room above the bottles allows for this.
 - **Cap end:** the end plate comes up to about 3 mm below the top of the bottles, so lift the outer bottles about 25 mm to take them out over it.
-- **Stop first:** let the file finish, or choose Stop print, before reaching in. A finished session parks caps up at about +13°, so bottles you drop in roll back against the drive-end stop.
+- **Stop first:** let the file finish, or choose Stop print, before reaching in. A finished session parks caps up at about +12°, so bottles you drop in roll back against the drive-end stop.
 - **Pinch points:** the frames at the four corners move ±17 mm. Keep fingers out of the corners while it rocks. Also keep fingers away from the turning shaft at the back and the gears in the middle of each level. The motor runs at low current, but treat it like any moving machine.
 
 ## Roller geometry
@@ -59,24 +59,24 @@ Here D = 26 mm is the bottle, d = 16 mm is the roller (14 mm, with O-rings stand
 - **Gaps:** neighbouring bottles are p − D = 3 mm apart, so the labels never touch. The 13 mm gap between rollers is far too small for a bottle to fall through.
 - **Other bottle sizes:** a 24 mm bottle sits at 46.5° with a 5 mm gap, and a 27 mm bottle at 42.4° with a 2 mm gap. Both work.
 - **Stacking:** inside one 90 mm level there's a 3 mm floor, roller centres at 14 mm, bottle centres at 29.2 mm and bottle tops at 42.2 mm. That leaves about 48 mm under the next floor, enough to reach in and lift bottles out by hand.
-- **End stops:** posts in the middle of the deck and the two end plates stop the bottles, with 0.5 mm of play at each end. Each stop has a small domed bumper on the bottle's axis, so the contact is at the centre of the cap or base, where nothing rubs. The posts are part of the deck, so the deck fits one bottle length.
+- **End stops:** posts in the middle of the deck and the two end plates stop the bottles, with 0.5 mm of play at each end. Both spaces are the same length, 97 mm between the stops, and sit the same distance from the middle. Each stop has a small domed bumper on the bottle's axis, so the contact is at the centre of the cap or base, where nothing rubs. The posts are part of the deck, so the deck fits one bottle length, and a shorter bottle slides by the difference.
 
-**How a roller is built:** one printed part, 216 mm long, with an 8 mm end for a 608ZZ bearing at each side and both gears in the middle. All four on a level are the same. It prints standing up, so its layers run across it. The load is only a few bottles, so the stress stays low, but a knock could snap an end.
+**How a roller is built:** one printed part, 225 mm long, with an 8 mm end for a 608ZZ bearing at each side and one gear exactly in the middle. The two halves match, so it fits either way round. All four on a level are the same. It prints standing up, so its layers run across it. The load is only a few bottles, so the stress stays low, but a knock could snap an end.
 
-**Lifting out:** the bearings snap into slots that are open at the top. Pull a roller straight up at both ends to take it out, and turn it a little as its gears come out of mesh.
+**Lifting out:** the bearings snap into slots that are open at the top. Pull a roller straight up at both ends to take it out, and turn it a little as its gear comes out of mesh.
 
-**Grips:** three O-rings under each bottle on every roller, so 6 per roller and 24 per level. The size is AS568-111, 7/16" × 5/8" × 3/32" (10.77 × 2.62 mm). They stretch about 2 % over 11 mm grooves, need no glue, and stand at about 16.2 mm. Metric 11 × 2.5 mm rings also fit.
+**Grips:** three O-rings under each bottle on every roller, so 6 per roller and 24 per level. Each half of a roller has four matching grooves, 14, 38, 54 and 78 mm from the end of the bottle. With both caps toward +X, fill the three nearest each bottle's base and leave the one under its thin cap empty. The size is AS568-111, 7/16" × 5/8" × 3/32" (10.77 × 2.62 mm). They stretch about 2 % over 11 mm grooves, need no glue, and stand at about 16.2 mm. Metric 11 × 2.5 mm rings also fit.
 
 ## Drive (one motor, one shaft, no belts)
 
-The motor is **one spare Ender 3 NEMA 17** (up to 40 mm long), standing shaft down in the base. A 33 : 35 pair of printed gears turns **one 8 mm vertical shaft**, the Ender's lead screw, at X = −19, Y = 58. The shaft does both jobs:
+The motor is **one spare Ender 3 NEMA 17** (up to 40 mm long), standing shaft down in the base. A 33 : 35 pair of printed gears turns **one 8 mm vertical shaft**, the Ender's lead screw, at X = 0, Y = 58. The shaft does both jobs:
 
 - **Rocking:** a one-start worm in the base turns a 30-tooth wheel on the crankshaft, 30 : 1.
 - **Rolling:** a three-start worm at each level turns a 12-tooth gear on roller 4 (the back roller), 4 : 1.
 
-**Why the rocking doesn't upset the mesh:** a deck only moves along its length and height (X and Z), never in Y. So roller 4 keeps exactly the same distance from the shaft at every tilt. Only the angle between worm and gear changes, from −7° to +13°, and the worm's backlash allows for it. Because the shaft is 19 mm off the middle, the rolling speed rises and falls by a few percent over each rock. The bottles still always turn the same way.
+**Why the rocking doesn't upset the mesh:** a deck only moves along its length and height (X and Z), never in Y. So roller 4 keeps exactly the same distance from the shaft at every tilt. Only the angle between worm and gear changes, from −7° to +12°, and the worm's backlash allows for it. The shaft is on the middle line of the deck, where the height hardly changes, so the rolling speed stays almost even over each rock.
 
-**Inside a level:** a 14-tooth gear on each roller and two 15-tooth idlers link rollers 4, 3 and 2, so all three turn the same way at the same speed. Roller 1 (the front one) turns freely, and the front bottles are driven by roller 2.
+**Inside a level:** two 11-tooth idlers mesh with the same 12-tooth gears and link rollers 4, 3 and 2, so all three turn the same way at the same speed. Roller 1 (the front one) turns freely, and the front bottles are driven by roller 2.
 
 **Fixed ratio:** one rock takes 7.5 roller turns, 30 shaft turns or 31.8 motor turns: 13.8 s at 20 RPM on the bottles, 28 s at 10 RPM and 7 s in 40 RPM boost. To change it, change the starts on the level worm (`lw_n`) or the teeth on the roller gear or crank wheel.
 
@@ -96,9 +96,9 @@ There is no centre pin. Each deck hangs at its four corners from four **uprights
 - **Identical motion on every level:** all decks hang from the same four uprights.
 - **Home and park:** a flag on the +X crank arm trips the endstop with the caps at the top. After a session the motor turns slowly on until it trips.
 
-Tilt at crank angle φ: h\_R = 5.1 + 17 sin φ, h\_L = −h\_R, tilt = atan((h\_R − h\_L) / 194 mm).
+Tilt at crank angle φ: h\_R = 5.3 + 17 sin φ, h\_L = −h\_R, tilt = atan((h\_R − h\_L) / 203 mm).
 
-![Caps up at 13° and caps down at 7°](../render/rocking.png)
+![Caps up at 12° and caps down at 7°](../render/rocking.png)
 
 ## Torque
 
@@ -226,7 +226,7 @@ If none of the boards works, [an ESP32 version](../firmware/esp32-fallback/READM
 
 **Each level**
 
-10. Screw the two idlers to their stop posts with M4 × 16, just loose enough to spin. Put a 625ZZ in each corner seat of the deck. From inside, push an M5 × 12 with a shim through each one, then add a second shim and a T-nut, a turn or two on.
+10. Drop the two idlers into the slots in the back two centre stops and put an M4 × 16 through each from the −X side, just loose enough to spin. Put a 625ZZ in each corner seat of the deck. From inside, push an M5 × 12 with a shim through each one, then add a second shim and a T-nut, a turn or two on.
 11. Lower the deck over the uprights and the shaft, with the four T-nuts sliding down the slots.
 12. Set the height of each pivot screw above the top of its frame socket, and tighten it from inside the deck. All four must be right, or the deck twists.
 
@@ -237,7 +237,7 @@ If none of the boards works, [an ESP32 version](../firmware/esp32-fallback/READM
 | 3 | 204 mm | 214 mm |
 
 13. Slide a level worm down the shaft into the deck's tunnel, hub down.
-14. Roll six O-rings onto each roller and slide a 608ZZ onto each end. Snap the rollers into their slots, long gear toward the −X side. Turn the back one a little so it winds onto the worm.
+14. Roll six O-rings onto each roller, in the grooves nearest each bottle's base, and slide a 608ZZ onto each end. Snap the rollers into their slots. Turn the back one a little so it winds onto the worm.
 15. With the deck near mid-stroke, set the worm level with the back roller and tighten its grub screw from behind, just under the deck. Grease the teeth. Do this before adding the next level.
 
 **Lengths:** the shaft is 140, 230 or 320 mm for 1, 2 or 3 levels, and the uprights are 120, 210 or 300 mm. If you expect to add levels, cut for 3 at the start. The uprights can also stay uncut, as long as the two at each end match.

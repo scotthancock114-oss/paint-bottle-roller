@@ -90,14 +90,14 @@ function bottle(p,i){const g=new THREE.Group();p.add(g);const[c,n]=COL[i%12];add
  const l=add(g,lblG,M(0xffffff,{map:label(c,n),roughness:.5}));return g;}
 // ---- build
 const oring=new THREE.TorusGeometry(6.81,1.31,20,72).rotateY(PI/2);
-const bias=97*Math.tan(3*D),LV=+(new URLSearchParams(location.search).get('levels')||2),RY_=[-43.5,-14.5,14.5,43.5];
+const bias=101.5*Math.tan(3*D),LV=+(new URLSearchParams(location.search).get('levels')||2),RY_=[-43.5,-14.5,14.5,43.5];
 const LVG=[],decks=[],rollers=[],bottles=[],lifts={1:[],'-1':[]},yk={},cr={},xgears=[],xbelts=[];let wheel,motorS,sh8,beltO;const idl=[];
-const SX=-19,SY=58,CY=28.75,MX=15,MY=58;
+const SX=0,SY=58,CY=28.75,MX=34,MY=58;
 const yplane=(p,y)=>{const g=new THREE.Group();g.rotation.z=-PI/2;g.position.y=y;p.add(g);return g;}; // belts in an XZ plane: local y = x
 async function build(){
  const FL=I().set(1,0,0,0, 0,1,0,0, 0,0,-1,0, 0,0,0,1); // mirror, undone by the crankshaft's print turn
- const names={base:I(),base_lid:mul(T(0,0,62),RX(180)),deck:I(),roller:mul(T(-108,0,0),RY(90)),crank_shaft:mul(RX(90),FL,RX(200),T(0,0,-2.793)),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:T(0,0,-22),link_idler:mul(T(-4.5,0,0),RY(-90),T(0,0,8),RX(180)),
-  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-110.35)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-110.35)),crank_arm:mul(RY(90),T(0,0,-88)),crank_wheel:mul(RX(180),RY(90))};
+ const names={base:I(),base_lid:mul(T(0,0,62),RX(180)),deck:I(),roller:mul(T(-112.5,0,0),RY(90)),crank_shaft:mul(RX(90),FL,RX(200),T(0,0,-2.793)),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:T(0,0,-22),link_idler:mul(T(4,0,0),RY(-90),T(0,0,8),RX(180)),
+  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90))};
  await Promise.all(Object.entries(names).map(async([k,v])=>G[k]=await stl(k,v)));
  const W0=new THREE.Group();scene.add(W0);
  add(W0,G.base,m.base);add(W0,G.base_lid,m.lid);
@@ -105,37 +105,37 @@ async function build(){
  window.disp=new THREE.Group();
  // crankshaft
  const sh=new THREE.Group();sh.position.set(0,CY,35);W0.add(sh);wheel=new THREE.Group();sh.add(wheel);add(wheel,G.crank_wheel,m.pul,SX-5,0,0);
- for(const s of[1,-1]){b608(W0,s*71.45,CY,35);const c=new THREE.Group();sh.add(c);cr[s]=c;add(c,s>0?G.crank_shaft:G.crank_arm,m.crank);
-  xc(c,s*73,s*101,0,17,5,m.steel);xc(c,s*70.5,s*74,0,17,8.5,m.steel);bearing(c,s*93.5,0,17);xc(c,s*97,s*101,0,17,8,m.steel,6);
-  const y=new THREE.Group();W0.add(y);yk[s]=y;add(y,s>0?G.frame_cap:G.frame_drive,m.lift);for(const b of[1,-1])extr(y,s*97,b*74.85,25.8,25.8+[120,210,300][LV-1]);
+ for(const s of[1,-1]){b608(W0,s*75.95,CY,35);const c=new THREE.Group();sh.add(c);cr[s]=c;add(c,s>0?G.crank_shaft:G.crank_arm,m.crank);
+  xc(c,s*77.5,s*105.5,0,17,5,m.steel);xc(c,s*75,s*78.5,0,17,8.5,m.steel);bearing(c,s*98,0,17);xc(c,s*101.5,s*105.5,0,17,8,m.steel,6);
+  const y=new THREE.Group();W0.add(y);yk[s]=y;add(y,s>0?G.frame_cap:G.frame_drive,m.lift);for(const b of[1,-1])extr(y,s*101.5,b*74.85,25.8,25.8+[120,210,300][LV-1]);
   for(let n=0;n<LV;n++){const g=new THREE.Group();W0.add(g);g.userData.z=124+90*n;lifts[s].push(g);LVG.push(g);
-   for(const b of[1,-1]){yc(g,s*97,b*58.85,b*63.85,0,16,m.steel,40);yc(g,s*97,b*58.8,b*63.9,0,12.6,m.alu,40);yc(g,s*97,b*57.85,b*66,0,8.4,m.steel);yc(g,s*97,b*55.1,b*57.85,0,9.5,m.steel);yc(g,s*97,b*55.05,b*56,0,3.4,m.motor,6);}}}
+   for(const b of[1,-1]){yc(g,s*101.5,b*58.85,b*63.85,0,16,m.steel,40);yc(g,s*101.5,b*58.8,b*63.9,0,12.6,m.alu,40);yc(g,s*101.5,b*57.85,b*66,0,8.4,m.steel);yc(g,s*101.5,b*55.1,b*57.85,0,9.5,m.steel);yc(g,s*101.5,b*55.05,b*56,0,3.4,m.motor,6);}}}
  // the one motor, shaft down, and the vertical shaft it drives
  {const g=new THREE.Group();g.position.set(MX,MY,19);g.rotation.y=-PI/2;W0.add(g);nema(g,0,1,0,0).userData.shaft.visible=false;}
  motorS=new THREE.Group();motorS.position.set(MX,MY,0);W0.add(motorS);add(motorS,G.motor_pinion,m.pul);zc(motorS,0,0,-4,19,5,m.steel);
  sh8=new THREE.Group();sh8.position.set(SX,SY,0);W0.add(sh8);const top=140+90*(LV-1);{const k=document.createElement('canvas');k.width=k.height=128;const c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,128,128);c.strokeStyle='#4a4f52';c.lineWidth=36;for(let i=-1;i<3;i++){c.beginPath();c.moveTo(-32,i*128+160);c.lineTo(160,i*128-32);c.stroke();}const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=16;t.repeat.set(4,(top-1.3)/2);zc(sh8,0,0,1.3,top,8,M(0xc4c9cc,{metalness:.7,roughness:.35,map:t}));}add(sh8,G.shaft_worm,m.pul);
- for(let n=0;n<LV;n++)add(sh8,G.level_worm,m.pul,0,0,105.3+90*n);
+ for(let n=0;n<LV;n++)add(sh8,G.level_worm,m.pul,0,0,106+90*n);
  for(const z of[1.2,52.5]){zc(W0,SX,SY,z,z+7,22,m.steel);zc(W0,SX,SY,z-.05,z+7.05,18,m.alu);}
  // electronics
- bx(W0,[75.2,CY-43,30],[83,CY-31.5,48],m.chip);
+ bx(W0,[79.7,CY-43,30],[87.5,CY-31.5,48],m.chip);
  // levels
- for(let n=0;n<LV;n++){const o=new THREE.Group();W0.add(o);const d=new THREE.Group();d.position.set(97,0,-32);o.add(d);o.userData.z=124+90*n;decks.push(o);LVG.push(o);o.userData.d=d;
+ for(let n=0;n<LV;n++){const o=new THREE.Group();W0.add(o);const d=new THREE.Group();d.position.set(101.5,0,-32);o.add(d);o.userData.z=124+90*n;decks.push(o);LVG.push(o);o.userData.d=d;
   add(d,G.deck,m.deck);
   RY_.forEach((y,k)=>{const g=new THREE.Group();g.position.set(0,y,14);d.add(g);rollers.push(g);add(g,G.roller,m.roller);
-   for(const x of[-85,-67.5,-50,20,37.5,55])add(g,oring,m.rubber,x,0,0);
-   for(const s of[1,-1])b608(g,s*104.5,0,0);});
-  for(const y of[0,29]){const g=new THREE.Group();g.position.set(0,y,14);d.add(g);idl.push(g);add(g,G.link_idler,m.pul);xc(d,-12.9,3,y,14,4,m.steel);xc(d,-16.4,-12.9,y,14,7,m.steel);xc(d,-16.5,-15,y,14,3.4,m.motor,6);}
-  let i=0;for(const y of[-29,0,29])for(const x of[-98.5,6.5]){const b=bottle(d,(n*6+i*(n?5:1)+n)%12);b.position.set(x,y,29.2);b.userData.o=i*1.1+n;bottles.push(b);i++;}
+   for(const x of[-89,-65,-49,25,49,65])add(g,oring,m.rubber,x,0,0);
+   for(const s of[1,-1])b608(g,s*109,0,0);});
+  for(const y of[0,29]){const g=new THREE.Group();g.position.set(0,y,14);d.add(g);idl.push(g);add(g,G.link_idler,m.pul);xc(d,-8.5,7.5,y,14,4,m.steel);xc(d,-12.4,-8.5,y,14,7,m.steel);xc(d,-12.5,-11,y,14,3.4,m.motor,6);}
+  let i=0;for(const y of[-29,0,29])for(const x of[-103,11]){const b=bottle(d,(n*6+i*(n?5:1)+n)%12);b.position.set(x,y,29.2);b.userData.o=i*1.1+n;bottles.push(b);i++;}
  }
  const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.28}));gr.position.z=-6;gr.receiveShadow=true;scene.add(gr);window.ground=gr;
 }
 // ---- motion: tau = machine seconds
 const ROCK=13.85,ROLLS=7.5,RATIO=26/16;let tilt=0; // roller turns per rock are fixed by the gears
-function pose(tau){const phi=tau/ROCK*2*PI,s=Math.sin(phi),h=e=>e*(bias+17*s),th=Math.atan((h(1)-h(-1))/194);tilt=th/D;
- for(const o of decks){o.position.set(-97,0,o.userData.z+h(-1));o.rotation.y=-th;}
+function pose(tau){const phi=tau/ROCK*2*PI,s=Math.sin(phi),h=e=>e*(bias+17*s),th=Math.atan((h(1)-h(-1))/203);tilt=th/D;
+ for(const o of decks){o.position.set(-101.5,0,o.userData.z+h(-1));o.rotation.y=-th;}
  for(const e of[1,-1]){yk[e].position.z=e*17*s;cr[e].rotation.x=phi-PI/2+(e<0?PI:0);for(const g of lifts[e])g.position.z=g.userData.z+h(e);}
  wheel.rotation.x=phi;const w=-30*phi,r=7.5*phi;sh8.rotation.z=w;motorS.rotation.z=-35/33*w+PI/33;
- const b=r/RATIO;for(const g of rollers)g.rotation.x=r;for(const g of idl)g.rotation.x=-r*14/15;for(const g of bottles)g.rotation.x=-b+g.userData.o;}
+ const b=r/RATIO;for(const g of rollers)g.rotation.x=r;for(const g of idl)g.rotation.x=-r*12/11;for(const g of bottles)g.rotation.x=-b+g.userData.o;}
 // ---- shots (30 fps; sp = playback speed, 1 = real time)
 const V=(...a)=>new THREE.Vector3(...a),sm=t=>t*t*(3-2*t);
 const sph=(t,az,el,d)=>[t[0]+d*Math.cos(el*D)*Math.sin(az*D),t[1]-d*Math.cos(el*D)*Math.cos(az*D),t[2]+d*Math.sin(el*D)];

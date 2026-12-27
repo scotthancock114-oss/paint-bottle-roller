@@ -12,7 +12,7 @@ A modular, 3D-printed roller-rocker that keeps miniature paint mixed. It works l
 | Base + 2 levels | 12 | 255 mm | 25 |
 | Base + 3 levels (maximum) | 18 | 345 mm | 33 |
 
-The base is 232 × 187 mm, and the rubber feet add 6 mm to the height. The Ender's control board (in its own case), power supply and display stand beside it.
+The base is 241 × 187 mm, and the rubber feet add 6 mm to the height. The Ender's control board (in its own case), power supply and display stand beside it.
 
 ## What you need to buy
 
@@ -49,7 +49,7 @@ Two printers cover a 3-level machine. The rest is your 608ZZ bearings and Bambu 
 
 ![Caps up on the left and caps down on the right](render/rocking.png)
 
-The levels tilt from 13° caps up to 7° caps down, always together.
+The levels tilt from 12° caps up to 7° caps down, always together.
 
 ### One motor, one shaft
 
@@ -69,9 +69,13 @@ Two gears link the motor to the shaft. The worm above them turns the wheel on th
 
 The rollers snap in from above, so you can lift one out for cleaning.
 
-![Printed rollers with their gears](render/level-drive.png)
+![Both bottle spaces are 97 mm long, with the gear in the middle](render/bottle-spaces.png)
 
-The deck is see-through here and the bottles are left out. Each roller is one printed part with its gears. Three O-rings sit under each bottle. The deck only tilts front-on to the shaft, so the back roller never gets closer to it and the worm stays in mesh.
+Both halves of each roller match, and each bottle has the same space.
+
+![Printed rollers with their middle gears](render/level-drive.png)
+
+The deck is see-through here and the bottles are left out. Each roller is one printed part with its gear in the exact middle, so both bottle spaces are the same size. Three O-rings sit under each bottle. The deck only tilts front-on to the shaft, so the back roller never gets closer to it and the worm stays in mesh.
 
 ### Ender extrusion uprights
 
@@ -90,7 +94,7 @@ The orange printed frames hold the extrusion. Each deck corner turns on a bolt a
 ## What still needs checking
 
 - **Printing:** no part has been test printed. The CAD was checked for clashes, and the gears for free mesh, through a full rock cycle with 3 levels.
-- **Rollers and gears:** a 216 mm roller printed standing up may wobble, and the stiffness, wear and grip are estimates. Print one roller first, grease the gears, and check that the levels stay put when the power goes off.
+- **Rollers and gears:** a 225 mm roller printed standing up may wobble, and the stiffness, wear and grip are estimates. Print one roller first, grease the gears, and check that the levels stay put when the power goes off.
 - **Sway:** nothing guides the uprights above the base, so the stack may sway a little, most at 3 levels.
 - **Control board:** the motion files were checked in a simulation, not on a real board. The three boards still have to be identified.
 - **Extrusion:** lengths are for a standard Ender 3. Measure yours before you cut.

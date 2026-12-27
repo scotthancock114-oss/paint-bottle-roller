@@ -15,7 +15,7 @@ Parametric OpenSCAD models of every printed part, with STLs ready to slice.
 
 | Revision 10 | Now |
 | --- | --- |
-| `roller_rod`, `roller_left` and `roller_right`, belt strips and glue | `roller`: one piece, with six O-ring grooves. Its bearings snap into slots that open upward |
+| `roller_rod`, `roller_left` and `roller_right`, belt strips and glue | `roller`: one piece, the same on both sides of its middle, with eight O-ring grooves. Its bearings snap into slots that open upward |
 | Four `collar` per level, and `gauge` | An M5 screw, a 625ZZ and a T-nut at each deck corner |
 | `pin` | M4 × 16 screws |
 | `crank_shaft`, `crank_arm_cap` and `crank_arm_drive` | `crank_shaft` with its +X arm in one piece, and `crank_arm`. They drop into open towers |
@@ -23,10 +23,11 @@ Parametric OpenSCAD models of every printed part, with STLs ready to slice.
 
 - **Base:** 7 mm deeper (187 mm), so that the outer rollers lift out past the deck pivots.
 - **Frames:** both are the same height now, and mirror images of each other. The bolts set the 3° caps-up bias.
+- **Matching halves:** the rollers have one gear exactly in the middle, used by both the worm and the idlers, and both bottle spaces are 97 mm between the stops. The shaft moved to X = 0. The idlers turn in slots in the centre stops, on screws held at both ends. The base and decks grew 9 mm longer for this.
 - **`level_worm`:** the hub is under the thread, so the back roller can be lifted past it.
 - **Fixed from revision 10:** at full caps-down tilt the level worm just touched the edge of the back roller's link gear, and the idlers overlapped `roller_right` by 0.3 mm.
 
-**Checks.** All STLs are closed solids. With 3 levels, the moving parts, uprights, pivots, bottles, O-rings, bearings and motor were checked against each other every 15° of crank angle, and nothing overlaps. The gears mesh freely, with at least 6° of play between level worm and roller. Each roller was also moved straight up out of the deck: only the snap lips touch it. The script is [`tools/clash_check.py`](../tools/clash_check.py). Nothing has been test printed.
+**Checks.** All STLs are closed solids. With 3 levels, the moving parts, uprights, pivots, bottles, O-rings, bearings and motor were checked against each other every 15° of crank angle, and nothing overlaps. The gears mesh freely, with at least 4.5° of play between level worm and roller. Each roller was also moved straight up out of the deck: only the snap lips touch it. The script is [`tools/clash_check.py`](../tools/clash_check.py). Nothing has been test printed.
 
 ## Print list
 
@@ -37,7 +38,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | STL | Qty | Notes |
 | --- | --- | --- |
 | `fit_test` | 1 | Print first. See below |
-| `base` | 1 | 232 × 187 mm, floor down. Holds the crank towers, motor posts and the guides for the frames |
+| `base` | 1 | 241 × 187 mm, floor down. Holds the crank towers, motor posts and the guides for the frames |
 | `base_lid` | 1 | Top face down, so the bearing seat and motor pocket open upward. Holds the upper shaft bearing, and its ribs hold the crankshaft bearings down |
 | `frame_cap` | 1 | +X frame with two sockets, lying on its outer face. 6 walls |
 | `frame_drive` | 1 | −X frame, the mirror image. 6 walls |
@@ -51,9 +52,9 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 
 | STL | Qty | Notes |
 | --- | --- | --- |
-| `deck` | 1 | 223 × 135 mm, tray side down |
+| `deck` | 1 | 232 × 135 mm, tray side down |
 | `level_worm` | 1 | Standing on its hub. 0.12 mm layers |
-| `roller` | 4 | 216 mm, standing on end. 0.12 mm layers through the gears, 100 % infill, a wide brim, and slow above 150 mm |
+| `roller` | 4 | 225 mm, standing on either end. 0.12 mm layers through the gear, 100 % infill, a wide brim, and slow above 150 mm |
 | `link_idler` | 2 | Flat |
 
 ### Optional

@@ -2,7 +2,7 @@
 //
 // One motor turns one upright shaft through a pair of gears. A worm at the bottom
 // of the shaft turns the crankshaft (rocking), and a worm at each level turns
-// roller 4, which small gears link to rollers 3 and 2 (rolling). No belts.
+// roller 4, which two idler gears link to rollers 3 and 2 (rolling). No belts.
 //
 // Revision 11 is revision 10 with fewer than half the printed parts. Each roller is one
 // piece with its gears, grips the bottles with O-rings and snaps into open slots
@@ -11,7 +11,7 @@
 // the lid closes. The Ender control board stays in its own case beside the machine.
 //
 // Designed for FDM: thick solid sections, wide flat faces on the bed, 45 degree
-// chamfers and gussets, no supports. Largest part 232 x 187 mm (256 mm bed).
+// chamfers and gussets, no supports. Largest part 241 x 187 mm (256 mm bed).
 //
 // Every part is modelled in its assembled position in one global frame, and
 // print_part() turns it onto the print bed.
@@ -66,16 +66,21 @@ roller_ys = [-43.5, -14.5, 14.5, 43.5];
 valley_ys = [-29, 0, 29];
 bottle_z  = roller_z + sqrt(pow((bottle_d + roller_d)/2, 2) - pow(29/2, 2));  // 29.2
 dome_h = 2;  dome_r = 4;               // bumpers on the bottle's axis
-post_t = 8;                            // stop posts, along X
-x_in = ceil(post_t/2 + 2*dome_h + 1 + bottle_l);   // 101: 0.5 mm of play at each end of a bottle
-hx   = x_in + end_t;                   // 109
-rol_h = hx - 1;                        // half length of a roller, 108
-ring_x = [-85, -67.5, -50, 20, 37.5, 55];   // O-rings: three under each bottle's straight part
+post_t = 17;                           // centre stops, along X. The idlers turn in a slot in them
+x_in = post_t/2 + 2*dome_h + 1 + bottle_l;   // 105.5: 0.5 mm of play at each end of a bottle, the same on both sides
+hx   = x_in + end_t;                   // 113.5
+rol_h = hx - 1;                        // half length of a roller, 112.5
+// Each half of a roller is the mirror image of the other, with four O-ring grooves. A bottle
+// touches three of them; the fourth is under its thin cap and stays empty.
+bot_x0  = post_t/2 + dome_h + 0.5;     // 11: where the +X bottle starts
+ring_l  = [14, 38, 54, 78];            // grooves, from either end of a bottle (each pair adds up to bottle_l)
+ring_x  = [for (l = [0:2]) each [-(bot_x0 + bottle_l) + ring_l[l], bot_x0 + ring_l[l]]];   // where the rings go
+groove_x = [for (s = [-1,1], l = ring_l) s*(bot_x0 + l)];
 plate_top = 39;  wall_h = 24;  lip_h = 10;
 pin_dz = 32;                           // deck pin height above the deck underside
 
 // Frames, uprights, stack
-lift_x  = hx - 12;                     // 97: uprights and deck pivots
+lift_x  = hx - 12;                     // 101.5: uprights and deck pivots
 lift_y  = 61.5;                        // inner face of the sockets: leaves room to lift the outer rollers out past the pivots
 sock_w  = 3.2;                         // their wall
 sock    = ext + fit_ext + 2*sock_w;    // 26.7 outside
@@ -85,14 +90,14 @@ piv_y1  = ext_y - ext/2 - 1;            // outer face of the pivot bearings: a 1
 piv_y0  = piv_y1 - b625[1];             // 58.85
 piv_run = 5.6;                         // the cap-end pivots move this far along the deck as it tilts
 sock_drop = 24;                        // socket tops, below the lower pivots
-crank_l = 2*(lift_x - 9);              // crankshaft, 176
-crank_r = 17;                          // +/-17 mm at each end = +/-9.9 degrees
+crank_l = 2*(lift_x - 9);              // crankshaft, 185
+crank_r = 17;                          // +/-17 mm at each end = +/-9.5 degrees
 bias_deg = 3;                          // caps-up bias at mid stroke
 bias    = lift_x * tan(bias_deg);
 rock_clear = 30;                       // base top to the level 1 deck at mid stroke
 
 // Base
-base_l = 2*(hx + 7);  base_w = 187;  base_h = 62;   // 232 x 187
+base_l = 2*(hx + 7);  base_w = 187;  base_h = 62;   // 241 x 187
 lid_t  = 6;    shell_h = base_h - lid_t;
 wall   = 4;    floor_t = 3;
 hb = base_l/2; wb = base_w/2;
@@ -114,19 +119,19 @@ guide_top = 86;
 // so 1 crank turn = 30 shaft turns = 7.5 roller turns = 31.8 motor turns.
 // The decks only move in the XZ plane, so roller 4 keeps the same distance (in
 // Y) from the shaft however far they rock. The tilt changes only the angle
-// between worm and gear (-7 to +13 degrees), and the backlash allows for that.
+// between worm and gear (-7 to +12 degrees), and the backlash allows for that.
 worm_m = 1.25;  worm_pa = 25;                      // both worm drives
 lw_r = 7;  lw_n = 3;  lw_bl = 1.5;  lw_len = 22;   // level worm: pitch radius, starts, backlash, length
 rg_n = 12;  rg_w = 8;  rg_bl = 1.0;                // roller gear. Keep rg_bl at 1.0 or less: the teeth get too thin and vanish
 rg_twist = -5.5;                                   // helix correction for the mean tilt (degrees), found by the mesh check
 rg_r = rg_n*worm_m/2;                              // 7.5
-shaft = [-19, roller_ys[3] + rg_r + lw_r];         // upright shaft X, Y (58)
+shaft = [0, roller_ys[3] + rg_r + lw_r];         // upright shaft X, Y (58)
 bw_r = 10.5;  bw_bl = 0.35;  wheel_n = 30;         // base worm and the crankshaft's wheel
 wheel_r = wheel_n*worm_m/2;
 crank_y = shaft[1] - bw_r - wheel_r;               // 28.75
 brg_lo = 1.2;                                      // underside of the floor bearing
 brg_hi = base_h - 2.5 - b608[1];                   // underside of the lid bearing
-link_n = [14, 15];                                 // roller and idler spurs, module 1
+idl_n = 11;  idl_w = 8;  idl_bl = 0.1;             // idlers. They mesh with the same roller gears as the worm
 spur_n = [33, 35];  spur_z = [9.5, 17.5];          // motor pinion and shaft gear, module 1
 motor_z = 19;                                      // motor face; it stands shaft down on four posts
 motor_xy = [shaft[0] + (spur_n[0]+spur_n[1])/2, shaft[1]];
@@ -249,7 +254,7 @@ jack_x = -50;                          // cables through the back wall
 mix_button = false;                    // true adds a 12 mm hole for a push button (ESP32 version only)
 mix_x = 60;
 feet = [[72, 60], [72, -60], [-72, 60], [-72, -60]];
-lid_x = 75;                            // the lid stops short of the cranks
+lid_x = tower_x + 4;                            // the lid stops short of the cranks
 lid_posts = [for (x = [-62,62], y = [-1,1]) [x, y*(wb-8.5)]];
 sw_z = [brg_lo + b608[1] + 0.2, brg_hi - 0.1];  sw_grub_z = 21.7;   // shaft_worm's ends, and its grub screws
 
@@ -449,7 +454,7 @@ module board_plate() difference() {
 // uprights. Prints lying on its outer face.
 beam_x0 = lift_x - 8;  beam_x1 = lift_x + sock/2;    // the beam, flush with the sockets' outer face
 sock_z = crank_z - beam_h/2;
-sock_top = pin1 - bias - sock_drop;                   // 94.9 at mid stroke
+sock_top = pin1 - bias - sock_drop;                   // 94.7 at mid stroke
 module frame(s, z_off=0) translate([0,0,z_off]) difference() {
     zb = sock_z;  zt = sock_top;
     union() {
@@ -492,7 +497,7 @@ module pivot_block(s, sy) {
         box(-200, 200, -100, 100, 0, 100);
     }
 }
-post_w = 10;  post_h = 35;
+post_w = 10;  post_h = 35;  idl_slot = 9;
 module deck() {
     difference() {
         union() {
@@ -513,8 +518,10 @@ module deck() {
             for (s = [-1,1], sy = [-1,1]) pivot_block(s, sy);
             for (y = valley_ys) {                                           // bottle stops. Two of them also carry the idlers' screws
                 box(-post_t/2, post_t/2, y-post_w/2, y+post_w/2, 0, post_h);
-                for (s = [-1,1]) dome(s*post_t/2, y, bottle_z, s);
-                gusset_xz(post_t/2-0.01, deck_floor-0.01, 7, 14, y-post_w/2, y+post_w/2);
+                for (s = [-1,1]) {
+                    dome(s*post_t/2, y, bottle_z, s);
+                    gusset_xz(s*(post_t/2-0.01), deck_floor-0.01, s*7, 12, y-post_w/2, y+post_w/2);
+                }
             }
             cbar_z(shaft[0]-tun_x-tun_t, shaft[0]+tun_x+tun_t, hy-4.3, tun_y1+tun_t, 0, tun_h, 2, [0,0,1,1]);
         }
@@ -530,7 +537,11 @@ module deck() {
         for (s = [-1,1], sy = [-1,1]) hull() for (d = s > 0 ? [-0.4, piv_run] : [0])
             ycyl(s*(lift_x+d), sy*50, sy*piv_y1, pin_dz, 11.6);              // the bolt's head goes in from the inside
         box(shaft[0]-tun_x, shaft[0]+tun_x, tun_y0, tun_y1, -1, tun_h+1);
-        for (y = [0, 29]) xcyl(-5, 5, y, roller_z, m4_tap, 32);
+        for (y = [0, 29]) {                                                 // idlers: a slot, and an M4 x 16 across it
+            box(-idl_slot/2, idl_slot/2, y-10, y+10, deck_floor, post_h+1);
+            xcyl(-post_t/2-1, 0, y, roller_z, 4.3, 32);  xcyl(0, post_t/2+8, y, roller_z, m4_tap, 32);
+            xcyl(-post_t/2, -post_t/2-8, y, roller_z, 8.5, 32);             // room for the screw's head in the gusset
+        }
     }
 }
 
@@ -545,14 +556,14 @@ module level_worm() rotate([180,0,0]) difference() {
     translate([0,0,-20]) cylinder(d=shaft_bore, h=60);
     translate([0,0,lw_len/2+7]) rotate([-90,0,0]) cylinder(d=m3_tap, h=20, $fn=24);
 }
-// Rollers: one piece, with 8 mm ends for two 608 bearings, six O-ring grooves and both
-// gears. All four on a level are the same; roller 1's gears just have nothing to mesh
-// with. Prints standing on its -X end, with a brim: every step is 45 degrees.
+// Rollers: one piece, with 8 mm ends for two 608 bearings, eight O-ring grooves and one
+// gear exactly in the middle, for both the worm and the idlers. The two halves match, so
+// a roller fits either way round. All four on a level are the same; roller 1's gear just
+// has nothing to mesh with. Prints standing on its -X end, with a brim: every step is 45 degrees.
 //   O-ring: AS568-111, 7/16" ID x 5/8" OD x 3/32" (10.77 x 2.62 mm). 11 x 2.5 mm also fits.
 or_seat = 11.0;              // groove floor: stretches the ring about 2 %
 or_cs   = 2.62;              // ring thickness
 body_d  = 14;
-gear_x0 = -5;                // the link gear's +X face
 module cone(x0, x1, d0, d1) translate([x0,0,0]) rotate([0,90,0]) cylinder(d1=d0, d2=d1, h=x1-x0, $fn=96);
 module ring_groove(x) { b = 1.2;  t = (body_d - or_seat)/2;
     difference() {
@@ -564,44 +575,37 @@ module ring_groove(x) { b = 1.2;  t = (body_d - or_seat)/2;
 module roller_rings() for (x = ring_x) translate([x,0,0]) rotate([0,90,0]) rotate_extrude($fn=96)
     translate([or_seat/2 + or_cs/2, 0]) circle(d=or_cs, $fn=32);
 
-wg_x0 = -25.3;  wg_x1 = -15;                        // worm gear teeth: 2.3 mm longer than before on the left
-wg_w  = 2*max(-19 - wg_x0, wg_x1 + 19);
-wg_t  = -tan(worm_lead(lw_r, lw_n) + rg_twist)/rg_r*180/PI;
-module roller_gears() {
-    intersection() {                                // worm gear, same teeth in the same place as before
-        translate([-5,0,0]) rotate([0,-90,0]) rotate(-90) translate([0,0,14]) rotate([0,90,0])
-            rotate([wg_t*(wg_w-rg_w)/2,0,0]) worm_wheel_x(rg_n, wg_w, rg_bl, worm_lead(lw_r, lw_n) + rg_twist);
-        union() { cone(wg_x0, wg_x0+2, body_d, body_d+4);  cone(wg_x0+2, wg_x1, 18, 18); }
-    }
-    intersection() {                                // link gear. The slope also keeps it off the level worm at full tilt
-        translate([-5,0,0]) rotate([0,-90,0]) rotate(-90) gear(link_n[0], 1, 8, 20, 0.2);
-        union() { cone(-13, -10.5, 11.6, 16.6);  cone(-10.5, -5, 17, 17); }
-    }
+wg_h = 6.3;                                         // half width of the gear, with a 45 degree ramp at each end
+wg_t = -tan(worm_lead(lw_r, lw_n) + rg_twist)/rg_r*180/PI;   // its twist per mm
+module roller_gear() intersection() {
+    worm_wheel_x(rg_n, 2*wg_h, rg_bl, worm_lead(lw_r, lw_n) + rg_twist);
+    union() { cone(-wg_h, -wg_h+2, body_d, body_d+4);  cone(-wg_h+2, wg_h-2, 18, 18);  cone(wg_h-2, wg_h, body_d+4, body_d); }
 }
 module roller() difference() {
     union() {
         cone(-rol_h, -rol_h+0.5, rod_d-1, rod_d);  cone(-rol_h+0.5, rol_h-0.5, rod_d, rod_d);  cone(rol_h-0.5, rol_h, rod_d, rod_d-1);
         cone(-x_in+0.1, -x_in+0.1+(body_d-rod_d)/2, rod_d, body_d);      // 45 degree shoulders: the bearings' bores centre on them
         cone(x_in-0.1-(body_d-rod_d)/2, x_in-0.1, body_d, rod_d);
-        cone(-x_in+3.1, wg_x0, body_d, body_d);
-        cone(wg_x0, -4.4, 2*rg_r-3.2, 2*rg_r-3.2);
-        cone(-4.4, -3.3, 2*rg_r-3.2, body_d);
-        cone(-3.3, x_in-3.1, body_d, body_d);
-        roller_gears();
+        cone(-x_in+3.1, -wg_h, body_d, body_d);
+        cone(-wg_h-1, wg_h+0.1, 2*rg_r-3.2, 2*rg_r-3.2);
+        cone(wg_h, wg_h+1.1, 2*rg_r-3.2, body_d);
+        cone(wg_h+1.1, x_in-3.1, body_d, body_d);
+        roller_gear();
     }
-    for (x = ring_x) ring_groove(x);
+    for (x = groove_x) ring_groove(x);
 }
 module bushing() difference() { cylinder(d=b608[0]-0.1, h=b608[1]);  translate([0,0,-1]) cylinder(d=8.3, h=9); }   // stands in for a 608
-// Idler between two rollers. It turns on an M4 x 16 screw in a stop post.
+// Idler between two rollers, 11 teeth. It turns on an M4 x 16 screw in a slot in a centre stop.
+idl_lead = atan(tan(worm_lead(lw_r, lw_n) + rg_twist)*idl_n/rg_n);   // same helix as the roller gears, other hand
 module link_idler() difference() {
-    union() { gear(link_n[1], 1, 8, 20, 0.2); translate([0,0,-0.5]) cylinder(d=8, h=1); }
+    union() { translate([0,0,idl_w/2]) rotate([0,-90,0]) worm_wheel_x(idl_n, idl_w, idl_bl, -idl_lead);  translate([0,0,-0.4]) cylinder(d=8, h=1); }
     translate([0,0,-1]) cylinder(d=4.3, h=20, $fn=32);
 }
 
 // Everything on a deck, in place, deck-local.
 module level_parts() {
     for (y = roller_ys) translate([0, y, roller_z]) roller();
-    for (y = [0, 29]) translate([gear_x0+0.5, y, roller_z]) rotate([0,-90,0]) rotate(6) link_idler();
+    for (y = [0, 29]) translate([idl_w/2, y, roller_z]) rotate([0,-90,0]) rotate(6) link_idler();
 }
 
 // ================================================================ FIT TEST
@@ -656,7 +660,7 @@ module fit_test() {
         box(-(ext+fit_ext)/2, (ext+fit_ext)/2, -(ext+fit_ext)/2, (ext+fit_ext)/2, -1, 16);
     }
     // The end of a roller: try a 608 and an O-ring on it
-    translate([30, 112, rol_h]) rotate([0,-90,0]) intersection() { roller();  cone(-rol_h-1, -70, 40, 40); }
+    translate([30, 112, rol_h]) rotate([0,-90,0]) intersection() { roller();  cone(-rol_h-1, -74, 40, 40); }
     // A piece of the crankshaft to try in the keyed bores
     translate([50, 112, rod_d/2*cos(45)]) d_rod(rod_d, 50);
 }
@@ -677,7 +681,7 @@ module print_part(p) {
     else if (p == "motor_pinion") translate([0,0,spur_z[1]]) rotate([180,0,0]) motor_pinion();
     else if (p == "roller") translate([0,0,rol_h]) rotate([0,-90,0]) roller();
     else if (p == "bushing") bushing();
-    else if (p == "link_idler") translate([0,0,8]) rotate([180,0,0]) link_idler();
+    else if (p == "link_idler") translate([0,0,idl_w]) rotate([180,0,0]) link_idler();
     else if (p == "board_plate") board_plate();
     else if (p == "fit_test") fit_test();
 }

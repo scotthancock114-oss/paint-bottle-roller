@@ -1,4 +1,4 @@
-# Clash and gear mesh check for revision 11: full rock cycle, 3 levels. Usage: STL=<folder with the STLs>/ python3 clash11.py [mesh|fit]
+# Clash and gear mesh check for revision 11: full rock cycle, 3 levels. Usage: STL=<folder with the STLs>/ python3 tools/clash_check.py [mesh|fit]
 import trimesh,numpy as np,math,manifold3d as m3,os
 from concurrent.futures import ProcessPoolExecutor
 from trimesh.transformations import rotation_matrix as R, translation_matrix as T
@@ -7,13 +7,13 @@ def man(n,M=np.eye(4)):
     t=trimesh.load(S+n+'.stl'); assert t.is_watertight,n; t.apply_transform(M)
     q=m3.Manifold(m3.Mesh(np.asarray(t.vertices,np.float32),np.asarray(t.faces,np.uint32))); assert q.volume()>0,n
     return q
-Rx=lambda a:R(r(a),[1,0,0]); Ry=lambda a:R(r(a),[0,1,0]); Rz=lambda a:R(r(a),[0,0,1]); I=np.eye(4); LX=97; CR=17; bias=LX*math.tan(r(3))
+Rx=lambda a:R(r(a),[1,0,0]); Ry=lambda a:R(r(a),[0,1,0]); Rz=lambda a:R(r(a),[0,0,1]); I=np.eye(4); LX=101.5; CR=17; bias=LX*math.tan(r(3))
 ap=lambda m,M:m.transform(np.asarray(M)[:3,:4])
 cyl=lambda x0,x1,y,z,d:ap(m3.Manifold.cylinder(x1-x0,d/2,d/2,32),T([x0,y,z])@Ry(90))
 ycl=lambda x,y0,y1,z,d:ap(m3.Manifold.cylinder(y1-y0,d/2,d/2,32),T([x,y0,z])@Rx(-90))
 zcl=lambda x,y,z0,z1,d:m3.Manifold.cylinder(z1-z0,d/2,d/2,32).translate([x,y,z0])
 bx=lambda a,b:m3.Manifold.cube([b[i]-a[i] for i in range(3)]).translate(a)
-SX,SY=-19,58; MX,MY=SX+34,58; CY=28.75; YS=(-43.5,-14.5,14.5,43.5)
+SX,SY=0,58; MX,MY=SX+34,58; CY=28.75; YS=(-43.5,-14.5,14.5,43.5)
 SW=T([SX,SY,8.4]); PN=T([MX,MY,17.5])@Rx(180); LW=T([0,0,-22]); CW=T([SX-5,CY,35])
 h=lambda e,s:e*(bias+CR*s)
 def deckM(n,ph):
@@ -24,7 +24,7 @@ def window(free,step):     # longest run of clear angles (cyclic), degrees
     n=len(free); best=c=0
     for f in list(free)*2: c=c+1 if f else 0; best=max(best,min(c,n))
     return best*step
-ROLL=T([-108,43.5,14])@Ry(90)
+ROLL=T([-112.5,43.5,14])@Ry(90)
 def lmesh(a):   # level worm on roller 4: is there a clear roller angle at every crank and shaft angle?
     ph,sub=a; M,th=deckM(1,ph); w=ap(man('level_worm',LW),T([SX,SY,WZ[0]])@Rz(sub)); g=G['geared']; f=[]
     for k in range(20): f.append((ap(g,M@ROLL@Rz(k*1.5))^w).volume()<.002)
@@ -33,11 +33,11 @@ def bmesh(sub):
     w=ap(man('shaft_worm'),SW@Rz(sub)); f=[(ap(G['wheel'],CW@Rx(k*.25)@Ry(90))^w).volume()<.002 for k in range(48)]; return window(f,.25)
 G={}
 def ginit():
-    G['geared']=man('roller')^bx([-12,-12,80],[12,12,106]); G['wheel']=man('crank_wheel')
+    G['geared']=man('roller')^bx([-12,-12,101],[12,12,124]); G['wheel']=man('crank_wheel')
 def pairs():
-    id_=man('link_idler'); rd=man('roller')^bx([-12,-12,80],[12,12,106]); sw=man('shaft_worm'); pn=man('motor_pinion'); A=[]; B=[]
-    for a in np.arange(0,360/14,360/14/4):
-        q=ap(rd,T([-108,14.5,14])@Ry(90)@Rz(a)); B.append(window([(ap(id_,T([-4.5,29,14])@Ry(-90)@T([0,0,8])@Rx(180)@Rz(k*.5))^q).volume()<.002 for k in range(48)],.5))
+    id_=man('link_idler'); rd=man('roller')^bx([-12,-12,101],[12,12,124]); sw=man('shaft_worm'); pn=man('motor_pinion'); A=[]; B=[]
+    for a in np.arange(0,30,7.5):
+        q=ap(rd,T([-112.5,14.5,14])@Ry(90)@Rz(a)); B.append(window([(ap(id_,T([4,29,14])@Ry(-90)@T([0,0,8])@Rx(180)@Rz(k*.5))^q).volume()<.002 for k in range(66)],.5))
     for a in np.arange(0,360/35,360/35/4):
         t=ap(sw,SW@Rz(a)); A.append(window([(ap(pn,T([MX,MY,17.5])@Rx(180)@Rz(k*.25))^t).volume()<.002 for k in range(44)],.25))
     return min(A),min(B)
@@ -46,13 +46,13 @@ def init():
     bot=m3.Manifold(); ax=m3.Manifold(); ro=m3.Manifold(); idl=m3.Manifold(); ring=m3.Manifold(); brg=m3.Manifold()
     lathe=lambda x:cyl(x,x+64,0,29.2,26)+cyl(x+64,x+67,0,29.2,21)+cyl(x+67,x+79,0,29.2,17.2)+cyl(x+79,x+92,0,29.2,10)
     for y in(-29,0,29):
-        for x in(-98.5,6.5): bot+=lathe(x).translate([0,y,0])
-    M0=man('roller',T([-108,0,14])@Ry(90))
+        for x in(-103,11): bot+=lathe(x).translate([0,y,0])
+    M0=man('roller',T([-112.5,0,14])@Ry(90))
     for y in YS:
         ro+=M0.translate([0,y,0])
-        for x in(-85,-67.5,-50,20,37.5,55): ring+=ap(m3.Manifold.revolve(m3.CrossSection([[(6.81+1.31*math.cos(t),1.31*math.sin(t)) for t in np.linspace(0,2*math.pi,17)[:-1]]]),48),T([x,y,14])@Ry(90))
-        for e in(1,-1): brg+=cyl(101 if e>0 else -108,108 if e>0 else -101,y,14,21.9)-cyl(-110,110,y,14,12)
-    for y in(0,29): idl+=man('link_idler',T([-4.5,y,14])@Ry(-90)@T([0,0,8])@Rx(180)); ax+=cyl(-12.9,3.1,y,14,3.4)+cyl(-16.9,-13.05,y,14,7)
+        for x in(-89,-65,-49,25,49,65): ring+=ap(m3.Manifold.revolve(m3.CrossSection([[(6.81+1.31*math.cos(t),1.31*math.sin(t)) for t in np.linspace(0,2*math.pi,17)[:-1]]]),48),T([x,y,14])@Ry(90))
+        for e in(1,-1): brg+=cyl(105.5 if e>0 else -112.5,112.5 if e>0 else -105.5,y,14,21.9)-cyl(-115,115,y,14,12)
+    for y in(0,29): idl+=man('link_idler',T([4,y,14])@Ry(-90)@T([0,0,8])@Rx(180)); ax+=cyl(-8.5,7.5,y,14,3.4)+cyl(-12.4,-8.55,y,14,7)
     d.update(bottles=bot,sleeves=ro,idlers=idl,rings=ring,axles=ax,brgs=brg)
     f={'base':man('base'),'lid':man('base_lid',T([0,0,62])@Rx(180))}
     mc=ap(m3.Manifold.cube([53,53,80],True),T([MX,MY,40])@Rz(45))
@@ -61,10 +61,10 @@ def init():
     f['brg']=zcl(SX,SY,1.2,8.2,22)+zcl(SX,SY,52.5,59.5,22); f['sworm']=man('shaft_worm',SW)
     f['pinion']=man('motor_pinion',T([MX,MY,17.5])@Rx(180))
     for n in range(3): f[f'lworm{n+1}']=ap(man('level_worm',LW),T([SX,SY,WZ[n]]))
-    f['endstop']=bx([75,CY-44,28],[84,CY-30.1,48])
-    W=(d,None,f,{1:man('frame_cap',T([0,0,35])@Ry(-90)@T([0,0,-110.35])),-1:man('frame_drive',T([0,0,35])@Ry(90)@T([0,0,-110.35]))},
-      None,{-1:man('crank_arm',Ry(90)@T([0,0,-88]))},man('crank_wheel',Ry(90)))
-    W[2]['cbrg']=cyl(67.9,74.9,CY,35,21.9)-cyl(60,80,CY,35,12)+(cyl(-74.9,-67.9,CY,35,21.9)-cyl(-80,-60,CY,35,12))
+    f['endstop']=bx([79.5,CY-44,28],[88.5,CY-30.1,48])
+    W=(d,None,f,{1:man('frame_cap',T([0,0,35])@Ry(-90)@T([0,0,-114.85])),-1:man('frame_drive',T([0,0,35])@Ry(90)@T([0,0,-114.85]))},
+      None,{-1:man('crank_arm',Ry(90)@T([0,0,-92.5]))},man('crank_wheel',Ry(90)))
+    W[2]['cbrg']=cyl(72.4,79.4,CY,35,21.9)-cyl(64,84,CY,35,12)+(cyl(-79.4,-72.4,CY,35,21.9)-cyl(-84,-64,CY,35,12))
 _c=[None]
 def CROD():      # the crankshaft with its +X arm
     if _c[0] is None: _c[0]=man('crank_shaft',T([0,0,-3.95*math.cos(math.pi/4)]))
