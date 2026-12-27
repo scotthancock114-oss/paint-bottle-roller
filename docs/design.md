@@ -14,7 +14,9 @@ Revision 10 is **built from Scott's three old Ender 3 style printers**. One of t
 | Base + 2 levels | 12 | about 255 mm | 56 |
 | Base + 3 levels (maximum) | 18 | about 345 mm | 78 |
 
-Heights are at the top of the stroke with the uprights cut to length. With uncut uprights every version is about 390 mm tall. The rubber feet add 6 mm. Pictures are in the [main README](../README.md).
+Heights are at the top of the stroke with the uprights cut to length. With uncut uprights every version is about 390 mm tall. The rubber feet add 6 mm. Pictures are in the [main README](../README.md), and there is a [video](../render/paint-roller-2-level.mp4).
+
+![The 2-level version](../render/2-level-roller.png)
 
 The design assumes a 26 × 92 mm bottle. **The bottle stops are fixed, so measure one before printing the decks.**
 
@@ -92,6 +94,8 @@ There is no centre pin. Each deck hangs at its four corners from four **uprights
 
 Tilt at crank angle φ: h\_R = 5.1 + 17 sin φ, h\_L = −h\_R, tilt = atan((h\_R − h\_L) / 194 mm).
 
+![Caps up at 13° and caps down at 7°](../render/rocking.png)
+
 ## Torque
 
 These are estimates.
@@ -111,7 +115,7 @@ The motor gives roughly 0.2 Nm at this speed, so there should be about 4× margi
 - **Leaks:** all caps point to +X and the deck is biased +3° caps up, so paint sits away from the dropper tip. Close caps firmly. Parking always ends caps up.
 - **Drip trays:** each deck floor is a shallow tray under the rollers, so a leak stays on its own level and wipes out.
 - **No walking off:** bottles touch axis-centred bumpers at both ends of each valley. Reversing direction each cycle also cancels creep.
-- **No label wear:** bottles ride on soft rings, all rollers turn at the same surface speed, and the link gears keep the driven rollers in step.
+- **No label wear:** bottles ride on belt strips, all rollers turn at the same surface speed, and the link gears keep the driven rollers in step.
 - **Is rocking needed?** Rolling alone keeps pigment suspended, but it leaves a ring of settled paint near the shoulder and the tip. A slow rock moves the agitator balls end to end and clears it. Rocking runs whenever the bottles roll.
 
 ## BOM
@@ -175,6 +179,8 @@ Everything plugs into an Ender board with its own cables. Nothing is soldered.
 - **Power supply:** keep it in its original metal case with its cover and switch on, and stand it beside or behind the machine. It has live mains terminals inside. Never run it with the terminals bare. Check that the voltage switch on its side is set for your country.
 - **Which board:** any of the three should do, since the files use only standard commands. Use the quietest one.
 - **Mounting:** the bay is 122 × 87 mm and has four fixed posts. The board screws to `board_plate`, a small part that prints in minutes. Until the boards are measured, it is a plain grid of holes. Set `board_hole_dx` and `board_hole_dy` to give it proper posts. The base does not change.
+![The board in its bay at the front of the base](../render/control-board.png)
+
 - **Display:** it stays in its own case, in front of the machine, on its ribbon cable. A holder can be added once it is measured.
 
 ## Firmware and controls

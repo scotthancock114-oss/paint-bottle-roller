@@ -3,3 +3,6 @@
 build/
 *.bin
 .DS_Store
+
+render/source/node_modules
+render/source/stl

@@ -1,0 +1,10 @@
+s(){ LEVELS=${3:-2} NAME=$1 node shoot.js $O ${4:-0} "$2" 1 | grep ERR; }
+for l in 1 2 3; do s L$l "{\"clean\":1,\"png\":1,\"tau\":1,\"view\":[[0,0,150],32,18,960]}" $l & done; wait
+s 2-level-roller '{"clean":1,"png":1,"tau":1.2,"view":[[0,0,114],30,20,770]}' &
+s two-ends-up '{"clean":1,"png":1,"tau":3.46,"tilt":0,"fov":14,"view":[[0,0,130],0,4,1400]}' &
+s two-ends-down '{"clean":1,"png":1,"tau":10.39,"tilt":0,"fov":14,"view":[[0,0,130],0,4,1400]}' & wait
+s inside-base '{"clean":1,"png":1,"tau":1,"ghost":0.13,"view":[[0,0,58],22,30,560]}' &
+s one-motor-drive '{"clean":1,"png":1,"tau":1,"ghost":0.13,"gbox":0.2,"hideBt":1,"view":[[0,0,108],156,16,720]}' &
+s level-drive '{"clean":1,"png":1,"tau":13.2,"gbox":0.16,"hideBt":1,"view":[[-6,20,132],158,38,330]}' & wait
+s uprights '{"clean":1,"png":1,"tau":2,"view":[[40,0,112],62,16,640]}' &
+s control-board '{"clean":1,"png":1,"tau":1,"ghost":0.13,"hideLv":1,"view":[[0,-15,25],-10,44,410]}' & wait

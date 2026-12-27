@@ -2,7 +2,7 @@
 
 A modular, 3D-printed roller-rocker that keeps miniature paint mixed. It works like a lab tube roller-rocker: dropper bottles (Vallejo-style 17 ml) lie lengthwise on rollers that spin them, while the two ends of every level rise and fall in turn to rock the paint end to end. There is no centre pivot.
 
-![The 1, 2 and 3 level versions side by side](render/levels-1-2-3.jpg)
+![The 1, 2 and 3 level versions side by side](render/levels-1-2-3.png)
 
 **Current design: revision 10, built from old Ender 3 printers.** All parts are modelled and exported as STLs, but nothing has been test printed yet.
 
@@ -32,6 +32,8 @@ Two printers cover a 3-level machine. The rest is your 608ZZ bearings and Bambu 
 
 ![The 2-level version running, at 4x speed](render/2-level-spin.gif)
 
+The [74-second video](render/paint-roller-2-level.mp4) also shows the drive, the rollers and the control board close up.
+
 - **One motor does everything.** It sits in the base, so no cable flexes. Printed gears drive everything.
 - **Rocking:** a worm turns two cranks set half a turn apart. They push the uprights at each end up and down by 17 mm, so every level tilts about ±10° in step. A 3° caps-up bias keeps paint off the dropper tips.
 - **Rolling:** a worm at each level turns the back roller, and small gears link it to the next two. The bottles always roll steadily one way, then the other way after each pause.
@@ -39,23 +41,35 @@ Two printers cover a 3-level machine. The rest is your 608ZZ bearings and Bambu 
 - **Loading:** levels sit 90 mm apart, which leaves about 48 mm above the bottles to reach in from the open front.
 - **Controls:** pick a file from the Ender's own display: one session, a fast boost, or a session every 6 hours. The knob changes the speed.
 
+### The two ends rise and fall
+
+![Caps up on the left and caps down on the right](render/rocking.png)
+
+The levels tilt from 13° caps up to 7° caps down, always together.
+
 ### One motor, one shaft
 
-![The drive from the back, with the base and decks see-through](render/one-motor-drive.jpg)
+![The drive from the back, with the base and decks see-through](render/one-motor-drive.png)
 
-The base and decks are see-through in this picture. The lead screw stands behind the levels and carries every worm.
+The base and decks are see-through in this picture, and the bottles are left out. The lead screw stands behind the levels and carries every worm.
 
 ### Inside the base
 
-![The Ender board in its bay, with the crankshaft and motor behind it](render/inside-base.jpg)
+![The Ender board in its bay, with the crankshaft and motor behind it](render/inside-base.png)
 
 The control board sits on a small printed plate at the front, so a different board needs only a new plate. Behind it, two gears link the motor to the shaft. The worm above them turns the wheel on the printed crankshaft. It should also hold the levels still when the power is off.
 
 ### At each level
 
-![Printed rollers with their gears](render/level-drive.jpg)
+![Printed rollers with their gears](render/level-drive.png)
 
-Each roller is a printed rod with two printed sleeves keyed onto it. The black bands are strips of printer belt. Yellow collars clamp the level to the uprights. The deck only tilts front-on to the shaft, so the back roller never gets closer to it and the worm stays in mesh. The posts in the middle are the bottle stops.
+The deck is see-through here and the bottles are left out. Each roller is a printed rod with two printed sleeves keyed onto it. The black bands are strips of printer belt. The deck only tilts front-on to the shaft, so the back roller never gets closer to it and the worm stays in mesh.
+
+### Ender extrusion uprights
+
+![The cap end, with yellow collars clamped to the uprights](render/uprights.png)
+
+The orange printed frames hold the extrusion. Yellow collars clamp each level to it.
 
 ## Build it
 
@@ -80,4 +94,4 @@ Each roller is a printed rod with two printed sleeves keyed onto it. The black b
 | [`docs/design.md`](docs/design.md) | Full design: dimensions, drive, rocking, torque, BOM, wiring, assembly and tests |
 | [`cad/`](cad/README.md) | OpenSCAD source, STLs, print list and the changes in each revision |
 | [`firmware/`](firmware/) | Motion files for an Ender board, and an ESP32 version as plan B |
-| [`render/`](render/) | Pictures of the current design, plus the out-of-date [early concept](render/early-concept/) |
+| [`render/`](render/) | Pictures and video of the current design, [how they are made](render/source/README.md), and the out-of-date [early concept](render/early-concept/) |
