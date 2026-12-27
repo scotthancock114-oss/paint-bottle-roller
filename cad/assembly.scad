@@ -4,6 +4,7 @@ part = "none";
 levels = 3;        // 1..3
 phi = 90;          // crank angle: 90 = cap end at the top of its stroke
 show_bottles = true;
+show_display = false;   // the optional Ender 3 display and its stand
 
 function hS(s) = s*bias + s*crank_r*sin(phi);            // pin offset at each end
 function pinz(n) = pin1 + pitch*(n-1);
@@ -35,3 +36,4 @@ color("Silver") zcyl(shaft[0], shaft[1], 1.3, 140 + pitch*(levels-1), 8, 24);
 color("Gold") translate([shaft[0], shaft[1], 0]) shaft_worm();
 for (n = [1:levels]) color("Gold") translate([shaft[0], shaft[1], pinz(n) - 18]) level_worm();
 for (n = [1:levels]) level(n);
+if (show_display) { color("SteelBlue") display_stand();  ender_display(); }

@@ -61,6 +61,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 
 | STL | Qty | Notes |
 | --- | --- | --- |
+| `display_stand` | 1 | Holds the stock Ender 3 display on the front of the base. Floor down, 103 × 121 mm and 90 mm tall, about 150 g. Set `show_display = true` in `assembly.scad` to see it |
 | `bushing` | as needed | Stands in for a 608ZZ if you run short. It adds friction and wears, so use it on the rollers only |
 
 **What `fit_test` checks:** bearing seats at −0.1 / 0 / +0.1 / +0.2 mm (`fit_brg`); keyed holes at +0.05 / 0.15 / 0.25 / 0.35 mm for the piece of crankshaft that prints with it (`fit_d`); M4 screw holes (`m4_tap`); two roller slots to snap a 608ZZ into (`fit_snap`); a deck pivot's seat; the yoke slot (`fit_yoke`); a slice of socket that should slide over an upright (`fit_ext`) and in its guide (`fit_slide`); and the end of a roller, to try a 608ZZ and an O-ring on.
@@ -83,6 +84,8 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | M3 × 20 | Motor, up through the base floor | 4 | Ender 3 |
 | M3 × 8 to 12 | Lid (4 countersunk), endstop | 6 | Ender 3 |
 | M3 × 6 grub screw | `shaft_worm` 2, `crank_wheel` 1, `crank_arm` 1, `motor_pinion` 1, `level_worm` 1 per level | 5 + 1 per level | Ender 3 pulleys and coupling |
+| M5 × 8 | Optional display: its bracket onto `display_stand` | 2 | Ender 3, the display's own screws |
+| M3 × 12 | Optional display: `display_stand` onto the base | 2 | Ender 3 |
 | Bambu X1C feet, 28 × 9 mm | Base floor pockets | 4 | owned |
 
 The screw lengths are what the parts need. Check them against what your Ender 3 gave you before you start.

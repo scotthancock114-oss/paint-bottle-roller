@@ -62,6 +62,8 @@ def init():
     f['pinion']=man('motor_pinion',T([MX,MY,17.5])@Rx(180))
     for n in range(3): f[f'lworm{n+1}']=ap(man('level_worm',LW),T([SX,SY,WZ[n]]))
     f['endstop']=bx([79.5,CY-44,28],[88.5,CY-30.1,48])
+    f['stand']=man('display_stand',T([0,-93.5,-5]))     # optional: Ender 3 display on the front, its outline from Creality's drawing
+    f['display']=ap(bx([-51,49.4,-2],[51,113.7,0])+bx([-51,0,-2],[51,49.4,0])+bx([-45.5,24,-18.5],[47.5,111,-2]),T([0,-217.05,38.9])@Rx(25))+bx([-51,-217.05,-4],[51,-215.05,38])
     W=(d,None,f,{1:man('frame_cap',T([0,0,35])@Ry(-90)@T([0,0,-114.85])),-1:man('frame_drive',T([0,0,35])@Ry(90)@T([0,0,-114.85]))},
       None,{-1:man('crank_arm',Ry(90)@T([0,0,-92.5]))},man('crank_wheel',Ry(90)))
     W[2]['cbrg']=cyl(72.4,79.4,CY,35,21.9)-cyl(64,84,CY,35,12)+(cyl(-79.4,-72.4,CY,35,21.9)-cyl(-84,-64,CY,35,12))
@@ -99,7 +101,7 @@ def step(ph):
             if v>.05: bad.append((a,b,ph,round(v,2),np.round(q.bounding_box(),1).tolist()))
     g={**mov,**f}
     for a,b in(('L1.deck','lworm1'),('L1.deck','shaft'),('L1.deck','base'),('L1.deck','lift1'),('L1.deck','lift-1'),('L1.deck','up1'),('L1.deck','up-1'),('L1.deck','piv1'),('L1.deck','piv-1'),('L3.deck','piv1'),('L1.bottles','piv1'),('L1.brgs','piv1'),('L1.brgs','piv-1'),('L1.sleeves','piv1'),('L1.sleeves','L1.deck'),('L1.rings','L1.deck'),('L1.sleeves','L1.bottles'),('L1.rings','L1.bottles'),('L1.axles','L1.sleeves'),('L1.axles','L1.bottles'),('L1.idlers','L1.bottles'),('L1.idlers','L1.deck'),('L1.bottles','lworm1'),('L1.deck','lid'),('L1.bottles','L2.deck'),
-      ('wheel','lid'),('wheel','motor'),('wheel','base'),('crod','motor'),('crod','endstop'),('crod','base'),('crod','lid'),('arm-1','base'),('arm-1','lid'),('crod','lift1'),('arm-1','lift-1'),('lift1','base'),('lift-1','base'),('lift1','lid'),('lift1','motor'),('lift1','endstop'),('cbrg','lid'),('cbrg','base'),('pinion','base'),('sworm','base'),('motor','base'),('motor','lid'),('lid','base')):
+      ('wheel','lid'),('wheel','motor'),('wheel','base'),('crod','motor'),('crod','endstop'),('crod','base'),('crod','lid'),('arm-1','base'),('arm-1','lid'),('crod','lift1'),('arm-1','lift-1'),('lift1','base'),('lift-1','base'),('lift1','lid'),('lift1','motor'),('lift1','endstop'),('cbrg','lid'),('cbrg','base'),('pinion','base'),('sworm','base'),('motor','base'),('motor','lid'),('lid','base'),('stand','base'),('display','stand'),('display','base'),('L1.deck','display'),('L1.bottles','display')):
         if ph%30==0: gap[a+'/'+b]=g[a].min_gap(g[b],20)
     return bad,gap
 def lift(_):    # can each roller, with its bearings and O-rings, be lifted straight out? Worst overlap with the deck, pivots, idler screws and stops

@@ -168,7 +168,7 @@ So strip **two printers** for a 2 or 3 level machine. One gives enough for 1 lev
 
 ## Printed parts
 
-The STLs, quantities and settings are in [cad/README.md](../cad/README.md#print-list): 9 parts once and 8 per level. PETG throughout, no supports.
+The STLs, quantities and settings are in [cad/README.md](../cad/README.md#print-list): 9 parts once and 8 per level, plus `display_stand` if you want the display on the front. PETG throughout, no supports.
 
 ## Electronics, wiring and pinout
 
@@ -187,7 +187,18 @@ Everything plugs into an Ender board with its own cables. Nothing is soldered.
 - **Which board:** any of the three should do, since the files use only standard commands. Use the quietest one.
 - **Mounting:** the board stays in its Ender case, beside or behind the machine, so nothing has to be measured. Only the motor and switch cables go into the base, through the slot at the back. To put a board inside instead, set `board_bay = true` in the CAD, which brings back the bay and `board_plate` from revision 10.
 
-- **Display:** it stays in its own case, in front of the machine, on its ribbon cable. A holder can be added once it is measured.
+- **Display:** it sits beside the machine on its ribbon cable, or on the front in the optional stand below.
+
+### Optional: Ender 3 display on the front
+
+![The Ender 3 display on the front of the base](../render/with-display.png)
+
+One extra part, `display_stand`, holds the stock Ender 3 display. The display stays on its own steel bracket, which closes the top and front of the stand and uses its own two M5 × 8 screws. Two M3 × 12 screws hold the stand to the front of the base. Those holes are in every base, so the display can be added later without taking anything apart.
+
+- **Size:** 103 mm wide, and it adds 124 mm at the front, so the machine is 311 mm deep. The screen leans back at 25° from flat. Its back edge is about 27 mm above the base top, below the bottles on level 1.
+- **Cable:** the ribbon leaves through an opening in either side. The stock one is 470 mm long, so stand the control board beside the machine, not behind it.
+- **Which displays fit:** the stock Ender 3 one, with the blue screen and the knob at the lower right. The sizes come from [Creality's published drawings](https://github.com/CrealityOfficial/Ender-3): a bracket 102 mm wide with a 43 mm flange, and two bolt holes 20 mm apart both across and up. Check yours before you print, because copies and later models such as the V2 differ. For another bracket, change `disp_bolt` and `disp_w`.
+- **Checked:** the stand was fitted around Creality's own 3D model of the bracket, screen, board and knob. Nothing touches, and the moving levels stay more than 20 mm away. It has not been test printed.
 
 ## Firmware and controls
 

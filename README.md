@@ -83,6 +83,12 @@ The deck is see-through here and the bottles are left out. Each roller is one pr
 
 The orange printed frames hold the extrusion. Each deck corner turns on a bolt and a wheel bearing, held by a T-nut in the extrusion.
 
+### Option: the Ender 3 display on the front
+
+![The 2-level version with the Ender 3 display on the front](render/with-display.png)
+
+If you have a stock Ender 3 display, print one extra part, [`display_stand`](cad/stl/display_stand.stl). The display stays on its own steel bracket, which bolts to the stand with the two screws it already has. It adds 124 mm at the front and about 150 g of filament. Every base has the two screw holes for it, so you can add it later. Without it, the display just sits beside the machine.
+
 ## Build it
 
 1. **Measure a bottle before you print anything but the fit test.** The stops are fixed for 26 × 92 mm bottles, and the length also sets the size of the base, lid, crankshaft, rollers and decks. Set `bottle_d` and `bottle_l` in [`paint_roller.scad`](cad/paint_roller.scad) if yours differ, then run `cad/export.sh`.

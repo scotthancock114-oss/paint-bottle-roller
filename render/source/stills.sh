@@ -8,3 +8,5 @@ s level-drive '{"clean":1,"png":1,"tau":13.2,"gbox":0.16,"hideBt":1,"view":[[-6,
 s inside-base '{"clean":1,"png":1,"tau":1,"ghost":0.13,"hideLv":1,"view":[[0,20,40],158,36,470]}' &
 s uprights '{"clean":1,"png":1,"tau":2,"view":[[40,0,112],62,16,640]}' &
 s roller-lift-out '{"clean":1,"png":1,"tau":0,"hideBt":1,"lift":48,"view":[[0,-10,125],14,34,470]}' 1 & wait
+s with-display '{"clean":1,"png":1,"tau":1.2,"disp":1,"view":[[0,-40,104],30,24,820]}' &
+s display-side '{"clean":1,"png":1,"tau":3.46,"disp":1,"view":[[0,-60,110],78,12,820]}' & wait

@@ -88,6 +88,20 @@ const ribs=mergeGeometries([...Array(24)].map((_,i)=>new THREE.BoxGeometry(9,.9,
 const lblG=new THREE.CylinderGeometry(13.06,13.06,46,56,1,true).rotateZ(-PI/2).translate(33,0,0);
 function bottle(p,i){const g=new THREE.Group();p.add(g);const[c,n]=COL[i%12];add(g,bodyG,M(new THREE.Color(c),{roughness:.25}));add(g,capG,m.cap);add(g,ribs,m.cap);
  const l=add(g,lblG,M(0xffffff,{map:label(c,n),roughness:.5}));return g;}
+// the stock Ender 3 display on its own steel bracket (sizes from Creality's drawing), local to the stand: y = 0 is the bracket's front face
+function enderDisplay(p){const g=new THREE.Group();p.add(g);const st=M(0x24282b,{roughness:.6,metalness:.2});
+ const plate=(w,h,holes,k)=>{const s=new THREE.Shape();s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,h);s.lineTo(-w,h);for(const f of holes){const q=new THREE.Path();f(q);s.holes.push(q);}return new THREE.ExtrudeGeometry(s,{depth:k,bevelEnabled:false,curveSegments:32});};
+ add(g,plate(51,42.9,[q=>q.absarc(-41,9,2.8,0,2*PI,true),q=>q.absarc(-21,29,2.8,0,2*PI,true)],2).rotateX(PI/2),st,0,2.45,1);
+ const f=new THREE.Group();f.position.set(0,.45,43.9);f.rotation.x=25*D;g.add(f);
+ add(f,plate(51,113.7,[q=>{q.moveTo(-39.5,49.4);q.lineTo(40.3,49.4);q.lineTo(40.3,101.4);q.lineTo(-39.5,101.4);},q=>q.absarc(32.1,33.4,5,0,2*PI,true)],2),st,0,0,-2);
+ const k=document.createElement('canvas');k.width=1024;k.height=668;const c=k.getContext('2d');c.fillStyle='#1746c8';c.fillRect(0,0,1024,668);c.fillStyle='#e9f1ff';c.textBaseline='middle';
+ c.font='600 92px Inter';c.fillText('MIX.GCO',80,130);c.font='500 62px Inter';c.fillText('Speed 100%',80,275);c.fillText('00:04',760,275);c.strokeStyle='#e9f1ff';c.lineWidth=8;c.strokeRect(80,370,864,64);c.fillRect(92,382,340,40);c.fillText('Printing...',80,545);
+ const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ bx(f,[-39.4,48.5,-8],[40.2,102.5,-2.3],m.pcb);const s=add(f,new THREE.PlaneGeometry(79.8,52),new THREE.MeshStandardMaterial({map:t,roughness:.3,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35}),.4,75.4,-2.2);s.castShadow=false;
+ bx(f,[-45.5,24,-10],[47.5,111,-8.4],m.pcb);bx(f,[-15.6,98,-22],[5.4,108,-10],m.chip);bx(f,[11,98,-22],[32,108,-10],m.chip);
+ for(const x of[-43,45])for(const y of[43,107.8])zc(f,x,y,-8.4,-2,6,m.steel);zc(f,32.1,33.4,-14,4,6,m.steel);
+ const n=new THREE.Shape();for(let i=0;i<96;i++){const a=i/96*2*PI,r=i%2?12.5:12;n[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));}add(f,new THREE.ExtrudeGeometry(n,{depth:11,bevelEnabled:true,bevelSize:.8,bevelThickness:1,bevelSegments:3}),M(0x17191a,{roughness:.6}),32.1,33.4,2.5);
+ return g;}
 // ---- build
 const oring=new THREE.TorusGeometry(6.81,1.31,20,72).rotateY(PI/2);
 const bias=101.5*Math.tan(3*D),LV=+(new URLSearchParams(location.search).get('levels')||2),RY_=[-43.5,-14.5,14.5,43.5];
@@ -97,12 +111,12 @@ const yplane=(p,y)=>{const g=new THREE.Group();g.rotation.z=-PI/2;g.position.y=y
 async function build(){
  const FL=I().set(1,0,0,0, 0,1,0,0, 0,0,-1,0, 0,0,0,1); // mirror, undone by the crankshaft's print turn
  const names={base:I(),base_lid:mul(T(0,0,62),RX(180)),deck:I(),roller:mul(T(-112.5,0,0),RY(90)),crank_shaft:mul(RX(90),FL,RX(200),T(0,0,-2.793)),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:T(0,0,-22),link_idler:mul(T(4,0,0),RY(-90),T(0,0,8),RX(180)),
-  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90))};
+  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90)),display_stand:T(0,-93.5,-5)};
  await Promise.all(Object.entries(names).map(async([k,v])=>G[k]=await stl(k,v)));
  const W0=new THREE.Group();scene.add(W0);
  add(W0,G.base,m.base);add(W0,G.base_lid,m.lid);
  for(const a of[-72,72])for(const b of[-60,60]){const f=add(W0,new THREE.CylinderGeometry(14,14,9,40).rotateX(PI/2),m.rubber,a,b,-1.5);}
- window.disp=new THREE.Group();
+ window.disp=new THREE.Group();W0.add(disp);add(disp,G.display_stand,m.deck);{const e=enderDisplay(disp);e.position.set(0,-217.5,-5);for(const[x,z]of[[-41,10],[-21,30]]){yc(e,x,-2.6,.4,z,9,m.steel);yc(e,x,-2.65,-1.5,z,3.4,m.motor,6);}}
  // crankshaft
  const sh=new THREE.Group();sh.position.set(0,CY,35);W0.add(sh);wheel=new THREE.Group();sh.add(wheel);add(wheel,G.crank_wheel,m.pul,SX-5,0,0);
  for(const s of[1,-1]){b608(W0,s*75.95,CY,35);const c=new THREE.Group();sh.add(c);cr[s]=c;add(c,s>0?G.crank_shaft:G.crank_arm,m.crank);
@@ -157,7 +171,7 @@ window.frame=(f,over={})=>{const i=shots.findIndex(s=>f<s.f0+s.n),s={...shots[i]
  m.deck.transparent=!!s.gbox;m.deck.opacity=s.gbox??1;m.deck.depthWrite=!s.gbox;if(m.deck._t!==m.deck.transparent){m.deck._t=m.deck.transparent;m.deck.needsUpdate=true;}
  for(const g of ghost){const o=s.ghost??1;if(g.transparent!==(o<1)){g.transparent=o<1;g.needsUpdate=true;}g.opacity=o;g.depthWrite=o==1;}
  scene.traverse(k=>{if(k.isMesh&&ghost.includes(k.material))k.castShadow=!s.ghost;});
- disp.visible=!s.hideDisp;m.cradle.visible=!s.hideDisp;const[c,l]=s.cam(t);cam.fov=s.fov;cam.position.set(...c);cam.lookAt(...l);{const q=Math.hypot(...c.map((v,i)=>v-l[i]));cam.near=Math.max(20,q-420);cam.far=q+2600;}cam.updateProjectionMatrix();R.render(scene,cam);
+ disp.visible=!!s.disp;const[c,l]=s.cam(t);cam.fov=s.fov;cam.position.set(...c);cam.lookAt(...l);{const q=Math.hypot(...c.map((v,i)=>v-l[i]));cam.near=Math.max(20,q-420);cam.far=q+2600;}cam.updateProjectionMatrix();R.render(scene,cam);
  x.drawImage(bg,0,0);x.drawImage(R.domElement,0,0);const clean=(i==0||over.clean)?(over.png?out.toDataURL('image/png'):out.toDataURL('image/jpeg',.94)):null;
  const a=Math.min(1,(f-s.f0)/12,(s.f0+s.n-1-f)/12+.0);x.globalAlpha=f==0?1:Math.max(0,a);
  x.font='700 46px Inter';const w1=x.measureText(s.ti).width;x.font='400 30px Inter';const w2=x.measureText(s.tx).width;

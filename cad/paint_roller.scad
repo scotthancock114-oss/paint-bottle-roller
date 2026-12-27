@@ -256,6 +256,16 @@ mix_x = 60;
 feet = [[72, 60], [72, -60], [-72, 60], [-72, -60]];
 lid_x = tower_x + 4;                            // the lid stops short of the cranks
 lid_posts = [for (x = [-62,62], y = [-1,1]) [x, y*(wb-8.5)]];
+
+// Optional Ender 3 display on the front. It keeps its own steel bracket, and sizes are from Creality's
+// published "LCD support" drawing and lcd.step. Local frame: Y = 0 is the front face of the bracket's upright
+// flange, Z = 1 its lower edge. The base always has the two screw bosses, so the display can be added later.
+disp_d    = 124;                       // from the flange to the front of the base: room for the ribbon's plug
+disp_z    = -5;                        // local zero: the stand hangs 1 mm above the table on 6 mm feet
+disp_w    = 51.7;                      // half width. The bracket is 102 mm wide
+disp_bolt = [[-41, 10], [-21, 30]];    // the bracket's two M5 holes (X, Z)
+disp_fix  = [[-38, 50], [42, 50]];     // M3 screws into the base (X, z above the table frame)
+m5_tap    = 4.4;                       // hole for the bracket's M5 x 8 screws threading into plastic
 sw_z = [brg_lo + b608[1] + 0.2, brg_hi - 0.1];  sw_grub_z = 21.7;   // shaft_worm's ends, and its grub screws
 
 module base() difference() {
@@ -286,6 +296,10 @@ module base() difference() {
             box(p[0]-4, p[0]+4, p[1] - (p[1] < 0 ? 5 : 4.5), p[1] + (p[1] < 0 ? 4.5 : 5), 30, shell_h);
             box(p[0]-4, p[0]+4, p[1] < 0 ? -wb+wall+0.1 : wb-wall-0.1, p[1] < 0 ? -wb+wall-0.5 : wb-wall+0.5, 19, 31);
         }
+        for (p = disp_fix) hull() {                                        // screw bosses for the optional display
+            box(p[0]-5, p[0]+5, -wb+wall-0.5, -wb+10, p[1]-6, shell_h);
+            box(p[0]-5, p[0]+5, -wb+wall-0.5, -wb+wall+0.1, p[1]-13, shell_h);
+        }
     }
     for (s = [-1,1]) {
         hull() for (z = [0, 40]) xcyl(s*(tower_x-5), s*(tower_x+5), crank_y, crank_z+z, 12);       // open at the top: the crankshaft drops in
@@ -297,6 +311,7 @@ module base() difference() {
         zcyl(motor_xy[0]+a*15.5, motor_xy[1]+b*15.5, -1, motor_z+1, m3_clr, 24);
         zcyl(motor_xy[0]+a*15.5, motor_xy[1]+b*15.5, -1, 3, 6.5, 24);
     }
+    for (p = disp_fix) ycyl(p[0], -wb-1, -wb+9, p[1], m3_tap, 24);             // blind, from the front
     zcyl(motor_xy[0], motor_xy[1], -1, floor_t+1, 16);
     if (board_bay) for (x = [pcb[0]+3, pcb[1]-3], y = [pcb[2]+3, pcb[3]-3]) zcyl(x, y, 1, 20, m3_tap, 24);
     if (mix_button) ycyl(mix_x, -wb-1, -wb+wall+1, 30, 12.3);
@@ -665,6 +680,44 @@ module fit_test() {
     translate([50, 112, rod_d/2*cos(45)]) d_rod(rod_d, 50);
 }
 
+// ============================================================ OPTIONAL DISPLAY
+// A tray for the stock Ender 3 / Ender 3 Pro display. The display's steel bracket bolts to the front of the tray with
+// its own two M5 x 8 screws and becomes the lid. The tray screws to the front of the base.
+function disp_top(y) = 41.4 + (y - 2)*tan(25);                             // just under the bracket's sloping face
+module disp_frame() translate([0, -wb - disp_d, disp_z]) children();
+module disp_prism(x, pts) translate([-x, 0, 0]) rotate([90,0,90]) linear_extrude(2*x) polygon(pts);
+module display_stand() disp_frame() difference() {
+    union() {
+        difference() {
+            disp_prism(disp_w, [[2.7,0], [disp_d,0], [disp_d,73], [112.5,84.5], [112.5,90], [108.5,90], [108.5,disp_top(108.5)-1.5],
+                                [103,disp_top(103)], [8,disp_top(8)], [6,39], [2.7,39]]);
+            disp_prism(disp_w-3.2, [[7.2,3], [disp_d-4,3], [disp_d-4,71.3], [108.5,82.8], [108.5,120], [7.2,120]]);
+        }
+        box(-disp_w, -disp_w+42, 2.7, 13.5, 0, 38);                        // block for the bracket's screws
+    }
+    for (p = disp_bolt) ycyl(p[0], 0, 20, p[1], m5_tap, 24);
+    for (p = disp_fix) ycyl(p[0], disp_d-6, disp_d+1, p[1]-disp_z, m3_clr, 24);
+    for (s = [-1,1]) hull() {                                              // ribbon out at either side
+        box(s*(disp_w-6), s*(disp_w+1), 88, 116, 8, 18);
+        box(s*(disp_w-6), s*(disp_w+1), 92, 112, 8, 22);
+    }
+}
+// The display itself, for the assembly view and the clash check only
+module ender_display() disp_frame() {
+    color("DimGray") {
+        box(-51, 51, 0.45, 2.45, 1, 43);
+        translate([0, 0.45, 43.9]) rotate([25,0,0]) difference() {
+            box(-51, 51, 0, 113.7, -2, 0);
+            box(-39.5, 40.3, 49.4, 101.4, -3, 1);
+        }
+    }
+    translate([0, 0.45, 43.9]) rotate([25,0,0]) {
+        color("RoyalBlue") box(-39.4, 40.2, 48.5, 102.5, -8, -2.1);
+        color("SeaGreen") box(-45.5, 47.5, 24, 111, -18.5, -8);
+        color("Black") { box(-15.6, 5.4, 98, 108, -34, -18.5);  zcyl(32.1, 32.5, 2, 15, 25); }
+    }
+}
+
 // ============================================================ PRINT LAYOUT
 // Each part turned onto the bed (z = 0).
 module print_part(p) {
@@ -683,6 +736,7 @@ module print_part(p) {
     else if (p == "bushing") bushing();
     else if (p == "link_idler") translate([0,0,idl_w]) rotate([180,0,0]) link_idler();
     else if (p == "board_plate") board_plate();
+    else if (p == "display_stand") translate([0, wb, -disp_z]) display_stand();
     else if (p == "fit_test") fit_test();
 }
 
