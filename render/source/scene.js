@@ -88,20 +88,18 @@ const ribs=mergeGeometries([...Array(24)].map((_,i)=>new THREE.BoxGeometry(9,.9,
 const lblG=new THREE.CylinderGeometry(13.06,13.06,46,56,1,true).rotateZ(-PI/2).translate(33,0,0);
 function bottle(p,i){const g=new THREE.Group();p.add(g);const[c,n]=COL[i%12];add(g,bodyG,M(new THREE.Color(c),{roughness:.25}));add(g,capG,m.cap);add(g,ribs,m.cap);
  const l=add(g,lblG,M(0xffffff,{map:label(c,n),roughness:.5}));return g;}
-// the stock Ender 3 display on its own steel bracket (sizes from Creality's drawing), local to the stand: y = 0 is the bracket's front face
-function enderDisplay(p){const g=new THREE.Group();p.add(g);const st=M(0x24282b,{roughness:.6,metalness:.2});
- const plate=(w,h,holes,k)=>{const s=new THREE.Shape();s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,h);s.lineTo(-w,h);for(const f of holes){const q=new THREE.Path();f(q);s.holes.push(q);}return new THREE.ExtrudeGeometry(s,{depth:k,bevelEnabled:false,curveSegments:32});};
- add(g,plate(51,42.9,[q=>q.absarc(-41,9,2.8,0,2*PI,true),q=>q.absarc(-21,29,2.8,0,2*PI,true)],2).rotateX(PI/2),st,0,2.45,1);
- const f=new THREE.Group();f.position.set(0,.45,43.9);f.rotation.x=25*D;g.add(f);
- add(f,plate(51,113.7,[q=>{q.moveTo(-39.5,49.4);q.lineTo(40.3,49.4);q.lineTo(40.3,101.4);q.lineTo(-39.5,101.4);},q=>q.absarc(32.1,33.4,5,0,2*PI,true)],2),st,0,0,-2);
- const k=document.createElement('canvas');k.width=1024;k.height=668;const c=k.getContext('2d');c.fillStyle='#1746c8';c.fillRect(0,0,1024,668);c.fillStyle='#e9f1ff';c.textBaseline='middle';
- c.font='600 92px Inter';c.fillText('MIX.GCO',80,130);c.font='500 62px Inter';c.fillText('Speed 100%',80,275);c.fillText('00:04',760,275);c.strokeStyle='#e9f1ff';c.lineWidth=8;c.strokeRect(80,370,864,64);c.fillRect(92,382,340,40);c.fillText('Printing...',80,545);
+// the stock Ender 3 screen board without its metal bracket (sizes from Creality's lcd.step). Local x, v up the slope, w out of the face
+function enderDisplay(p,knob=1){const f=new THREE.Group();p.add(f);
+ const k=document.createElement('canvas');k.width=1024;k.height=668;const c=k.getContext('2d');c.fillStyle='#14181b';c.fillRect(0,0,1024,668);c.fillStyle='#1746c8';c.fillRect(36,60,952,520);c.fillStyle='#e9f1ff';c.textBaseline='middle';
+ c.font='600 88px Inter';c.fillText('MIX.GCO',80,150);c.font='500 60px Inter';c.fillText('Speed 100%',80,275);c.fillText('00:04',770,275);c.strokeStyle='#e9f1ff';c.lineWidth=8;c.strokeRect(80,350,864,64);c.fillRect(92,362,340,40);c.fillText('Printing...',80,500);
  const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
- bx(f,[-39.4,48.5,-8],[40.2,102.5,-2.3],m.pcb);const s=add(f,new THREE.PlaneGeometry(79.8,52),new THREE.MeshStandardMaterial({map:t,roughness:.3,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35}),.4,75.4,-2.2);s.castShadow=false;
- bx(f,[-45.5,24,-10],[47.5,111,-8.4],m.pcb);bx(f,[-15.6,98,-22],[5.4,108,-10],m.chip);bx(f,[11,98,-22],[32,108,-10],m.chip);
- for(const x of[-43,45])for(const y of[43,107.8])zc(f,x,y,-8.4,-2,6,m.steel);zc(f,32.1,33.4,-14,4,6,m.steel);
- const n=new THREE.Shape();for(let i=0;i<96;i++){const a=i/96*2*PI,r=i%2?12.5:12;n[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));}add(f,new THREE.ExtrudeGeometry(n,{depth:11,bevelEnabled:true,bevelSize:.8,bevelThickness:1,bevelSegments:3}),M(0x17191a,{roughness:.6}),32.1,33.4,2.5);
- return g;}
+ bx(f,[-39.2,-17,6],[38.8,34,14.5],M(0x14181b,{roughness:.5}));const s=add(f,new THREE.PlaneGeometry(78,51),new THREE.MeshStandardMaterial({map:t,roughness:.3,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35}),-.2,8.5,14.6);s.castShadow=false;
+ const hole=(y0)=>{const q=new THREE.Shape();q.moveTo(-46.5,y0);q.lineTo(46.5,y0);q.lineTo(46.5,43.5);q.lineTo(-46.5,43.5);for(const x of[-43.95,43.95])for(const y of[-23.95,40.95]){const h=new THREE.Path();h.absarc(x,y,1.55,0,2*PI,true);q.holes.push(h);}return new THREE.ExtrudeGeometry(q,{depth:1.5,bevelEnabled:false,curveSegments:24});};
+ add(f,hole(-43.5),m.pcb);add(f,hole(-26.5),m.pcb,0,0,4.5);bx(f,[-16.5,28.5,-20],[4.5,38.5,0],m.chip);bx(f,[10.5,28.5,-20],[31.5,38.5,0],m.chip);zc(f,8.5,-34.5,-10,0,13,m.chip);
+ bx(f,[25,-39.5,1.5],[37,-27.5,8],m.steel);zc(f,31.1,-33.5,8,13,7,m.steel);zc(f,31.1,-33.5,13,25.5,6,m.steel);
+ const n=new THREE.Shape();for(let i=0;i<96;i++){const a=i/96*2*PI,r=i%2?11.7:11.2;n[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));}const kg=new THREE.Group();f.add(kg);f.userData.knob=kg;kg.visible=!!knob;add(kg,new THREE.ExtrudeGeometry(n,{depth:11,bevelEnabled:true,bevelSize:.8,bevelThickness:1,bevelSegments:3}),M(0x17191a,{roughness:.6}),31.1,-33.5,17.5);
+ return f;}
+const atFace=(g,w=0)=>{g.rotation.x=40*D;g.position.set(0,-151.5-w*Math.sin(40*D),31+w*Math.cos(40*D));return g;};
 // ---- build
 const oring=new THREE.TorusGeometry(6.81,1.31,20,72).rotateY(PI/2);
 const bias=101.5*Math.tan(3*D),LV=+(new URLSearchParams(location.search).get('levels')||2),RY_=[-43.5,-14.5,14.5,43.5];
@@ -111,12 +109,12 @@ const yplane=(p,y)=>{const g=new THREE.Group();g.rotation.z=-PI/2;g.position.y=y
 async function build(){
  const FL=I().set(1,0,0,0, 0,1,0,0, 0,0,-1,0, 0,0,0,1); // mirror, undone by the crankshaft's print turn
  const names={base:I(),base_lid:mul(T(0,0,62),RX(180)),deck:I(),roller:mul(T(-112.5,0,0),RY(90)),crank_shaft:mul(RX(90),FL,RX(200),T(0,0,-2.793)),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:T(0,0,-22),link_idler:mul(T(4,0,0),RY(-90),T(0,0,8),RX(180)),
-  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90)),display_stand:T(0,-93.5,-5)};
+  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90)),display_stand:mul(T(0,-151.5,31),RX(40),RX(180),T(0,0,-15))};
  await Promise.all(Object.entries(names).map(async([k,v])=>G[k]=await stl(k,v)));
  const W0=new THREE.Group();scene.add(W0);
  add(W0,G.base,m.base);add(W0,G.base_lid,m.lid);
  for(const a of[-72,72])for(const b of[-60,60]){const f=add(W0,new THREE.CylinderGeometry(14,14,9,40).rotateX(PI/2),m.rubber,a,b,-1.5);}
- window.disp=new THREE.Group();W0.add(disp);add(disp,G.display_stand,m.deck);{const e=enderDisplay(disp);e.position.set(0,-217.5,-5);for(const[x,z]of[[-41,10],[-21,30]]){yc(e,x,-2.6,.4,z,9,m.steel);yc(e,x,-2.65,-1.5,z,3.4,m.motor,6);}}
+ window.disp=new THREE.Group();W0.add(disp);add(disp,G.display_stand,m.deck);atFace(enderDisplay(disp));
  // crankshaft
  const sh=new THREE.Group();sh.position.set(0,CY,35);W0.add(sh);wheel=new THREE.Group();sh.add(wheel);add(wheel,G.crank_wheel,m.pul,SX-5,0,0);
  for(const s of[1,-1]){b608(W0,s*75.95,CY,35);const c=new THREE.Group();sh.add(c);cr[s]=c;add(c,s>0?G.crank_shaft:G.crank_arm,m.crank);
@@ -162,7 +160,8 @@ export const shots=[
  {n:210,sp:.15,fov:28,ghost:.1,hideLv:1,cam:mv([[17,48,20],150,34,290],[[17,48,20],196,30,270]),ti:'One motor drives everything',tx:'Two printed gears turn the upright shaft. The shaft is an Ender lead screw.'},
  {n:300,sp:1,fov:28,gbox:.16,hideBt:1,cam:mv([[0,25,112],150,34,250],[[0,25,112],200,40,230]),ti:'At each level',tx:'A worm on the shaft turns one roller, and small gears pass it to two more (bottles removed)'},
  {n:240,sp:2,fov:28,cam:mv([[60,0,112],48,12,620],[[60,0,112],80,16,560]),ti:'Ender extrusion uprights',tx:'Each level pivots on four bolts and bearings, held by T-nuts at the height you want'},
- {n:240,sp:1,fov:28,cam:mv([[-20,-25,112],-10,36,360],[[35,-25,112],20,32,330]),ti:'Rollers',tx:'Each roller prints in one piece. Three O-rings grip each bottle, and the rollers lift out for cleaning'}];
+ {n:240,sp:1,fov:28,cam:mv([[-20,-25,112],-10,36,360],[[35,-25,112],20,32,330]),ti:'Rollers',tx:'Each roller prints in one piece. Three O-rings grip each bottle, and the rollers lift out for cleaning'},
+ {n:300,sp:2,fov:28,disp:1,cam:mv([[-45,-70,55],34,24,800],[[-55,-130,8],14,34,480]),ti:'Optional: the Ender 3 screen',tx:'One printed holder takes the bare screen and knob, without the metal housing'}];
 let f0=0;let t0=0;for(const s of shots){s.f0=f0;s.t0=t0;f0+=s.n;t0+=s.n/30*s.sp;}
 const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 {const c=bg.getContext('2d'),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dfe4e6');g.addColorStop(.55,'#eef0ef');g.addColorStop(1,'#d9dddd');c.fillStyle=g;c.fillRect(0,0,W,H);}

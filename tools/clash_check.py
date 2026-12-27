@@ -62,8 +62,10 @@ def init():
     f['pinion']=man('motor_pinion',T([MX,MY,17.5])@Rx(180))
     for n in range(3): f[f'lworm{n+1}']=ap(man('level_worm',LW),T([SX,SY,WZ[n]]))
     f['endstop']=bx([79.5,CY-44,28],[88.5,CY-30.1,48])
-    f['stand']=man('display_stand',T([0,-93.5,-5]))     # optional: Ender 3 display on the front, its outline from Creality's drawing
-    f['display']=ap(bx([-51,49.4,-2],[51,113.7,0])+bx([-51,0,-2],[51,49.4,0])+bx([-45.5,24,-18.5],[47.5,111,-2]),T([0,-217.05,38.9])@Rx(25))+bx([-51,-217.05,-4],[51,-215.05,38])
+    DF=T([0,-151.5,31])@Rx(40)                          # optional: the bare Ender 3 screen on the front, sizes from Creality's lcd.step
+    f['stand']=man('display_stand',DF@Rx(180)@T([0,0,-15]))
+    f['display']=ap(bx([-46.5,-43.5,0],[46.5,43.5,1.5])+bx([-46.5,-26.5,4.5],[46.5,43.5,5.95])+bx([-39.2,-17,5.95],[38.8,34,14.6])+bx([-16.5,28.5,-20],[31.5,38.5,0])
+                    +bx([2,-41,-10],[15,-28,0])+zcl(31.1,-33.5,1.5,16.5,7)+zcl(31.1,-33.5,16.5,29.5,25),DF)
     W=(d,None,f,{1:man('frame_cap',T([0,0,35])@Ry(-90)@T([0,0,-114.85])),-1:man('frame_drive',T([0,0,35])@Ry(90)@T([0,0,-114.85]))},
       None,{-1:man('crank_arm',Ry(90)@T([0,0,-92.5]))},man('crank_wheel',Ry(90)))
     W[2]['cbrg']=cyl(72.4,79.4,CY,35,21.9)-cyl(64,84,CY,35,12)+(cyl(-79.4,-72.4,CY,35,21.9)-cyl(-84,-64,CY,35,12))

@@ -168,7 +168,7 @@ So strip **two printers** for a 2 or 3 level machine. One gives enough for 1 lev
 
 ## Printed parts
 
-The STLs, quantities and settings are in [cad/README.md](../cad/README.md#print-list): 9 parts once and 8 per level, plus `display_stand` if you want the display on the front. PETG throughout, no supports.
+The STLs, quantities and settings are in [cad/README.md](../cad/README.md#print-list): 9 parts once and 8 per level, plus `display_stand` if you want the screen on the front. PETG throughout, no supports.
 
 ## Electronics, wiring and pinout
 
@@ -187,18 +187,19 @@ Everything plugs into an Ender board with its own cables. Nothing is soldered.
 - **Which board:** any of the three should do, since the files use only standard commands. Use the quietest one.
 - **Mounting:** the board stays in its Ender case, beside or behind the machine, so nothing has to be measured. Only the motor and switch cables go into the base, through the slot at the back. To put a board inside instead, set `board_bay = true` in the CAD, which brings back the bay and `board_plate` from revision 10.
 
-- **Display:** it sits beside the machine on its ribbon cable, or on the front in the optional stand below.
+- **Display:** it sits beside the machine on its ribbon cable, or its bare screen goes on the front in the optional holder below.
 
-### Optional: Ender 3 display on the front
+### Optional: Ender 3 screen on the front
 
-![The Ender 3 display on the front of the base](../render/with-display.png)
+![The Ender 3 screen on the front of the base](../render/with-display.png)
 
-One extra part, `display_stand`, holds the stock Ender 3 display. The display stays on its own steel bracket, which closes the top and front of the stand and uses its own two M5 × 8 screws. Two M3 × 12 screws hold the stand to the front of the base. Those holes are in every base, so the display can be added later without taking anything apart.
+One extra part, `display_stand`, holds the bare stock Ender 3 screen board and its knob. The Ender's metal bracket is not used. Four M3 × 12 screws from behind hold the board on posts, with the screen in a window. The holder then hangs on the heads of two M3 × 12 screws in the front of the base: push it on, then down. Those holes are in every base, so the screen can be added or taken off without dismantling anything.
 
-- **Size:** 103 mm wide, and it adds 124 mm at the front, so the machine is 311 mm deep. The screen leans back at 25° from flat. Its back edge is about 27 mm above the base top, below the bottles on level 1.
-- **Cable:** the ribbon leaves through an opening in either side. The stock one is 470 mm long, so stand the control board beside the machine, not behind it.
-- **Which displays fit:** the stock Ender 3 one, with the blue screen and the knob at the lower right. The sizes come from [Creality's published drawings](https://github.com/CrealityOfficial/Ender-3): a bracket 102 mm wide with a 43 mm flange, and two bolt holes 20 mm apart both across and up. Check yours before you print, because copies and later models such as the V2 differ. For another bracket, change `disp_bolt` and `disp_w`.
-- **Checked:** the stand was fitted around Creality's own 3D model of the bracket, screen, board and knob. Nothing touches, and the moving levels stay more than 20 mm away. It has not been test printed.
+- **Size:** 101 mm wide, and it adds 105 mm at the front, so the machine is 292 mm deep. The face slopes at 40° from flat. Its top is about 10 mm above the base top.
+- **Printing:** face down, no supports. The face comes off the print bed smooth. About 90 g.
+- **Cable:** the ribbon leaves through a notch in either side. The stock one is 470 mm long, so stand the control board beside the machine, not behind it.
+- **Which screens fit:** the stock Ender 3 one, with the blue screen and the knob at the lower right. The sizes come from [Creality's published 3D model](https://github.com/CrealityOfficial/Ender-3): a board 93 × 87 mm, with four holes 87.9 mm apart across and 64.9 mm apart up. Check yours before you print, because copies and later models such as the V2 differ. For another board, change `disp_hole`, `disp_win` and `disp_knob`.
+- **Checked:** the holder was fitted around Creality's own 3D model of the board. The board goes in from behind, a screwdriver reaches all four screws, and the moving levels stay at least 20 mm away. It has not been test printed.
 
 ## Firmware and controls
 

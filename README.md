@@ -83,11 +83,11 @@ The deck is see-through here and the bottles are left out. Each roller is one pr
 
 The orange printed frames hold the extrusion. Each deck corner turns on a bolt and a wheel bearing, held by a T-nut in the extrusion.
 
-### Option: the Ender 3 display on the front
+### Option: the Ender 3 screen on the front
 
-![The 2-level version with the Ender 3 display on the front](render/with-display.png)
+![The 2-level version with the Ender 3 screen on the front](render/with-display.png)
 
-If you have a stock Ender 3 display, print one extra part, [`display_stand`](cad/stl/display_stand.stl). The display stays on its own steel bracket, which bolts to the stand with the two screws it already has. It adds 124 mm at the front and about 150 g of filament. Every base has the two screw holes for it, so you can add it later. Without it, the display just sits beside the machine.
+If you have a stock Ender 3 screen, print one extra part, [`display_stand`](cad/stl/display_stand.stl). It holds the bare screen board and its knob, so the Ender's metal bracket is not used. Four M3 screws hold the board, and the holder hangs on two screw heads on the front of the base. It adds 105 mm at the front and about 90 g of filament. Every base has the two screw holes for it, so you can add it later. Without it, the display just sits beside the machine.
 
 ## Build it
 

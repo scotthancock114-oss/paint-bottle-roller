@@ -257,15 +257,19 @@ feet = [[72, 60], [72, -60], [-72, 60], [-72, -60]];
 lid_x = tower_x + 4;                            // the lid stops short of the cranks
 lid_posts = [for (x = [-62,62], y = [-1,1]) [x, y*(wb-8.5)]];
 
-// Optional Ender 3 display on the front. It keeps its own steel bracket, and sizes are from Creality's
-// published "LCD support" drawing and lcd.step. Local frame: Y = 0 is the front face of the bracket's upright
-// flange, Z = 1 its lower edge. The base always has the two screw bosses, so the display can be added later.
-disp_d    = 124;                       // from the flange to the front of the base: room for the ribbon's plug
-disp_z    = -5;                        // local zero: the stand hangs 1 mm above the table on 6 mm feet
-disp_w    = 51.7;                      // half width. The bracket is 102 mm wide
-disp_bolt = [[-41, 10], [-21, 30]];    // the bracket's two M5 holes (X, Z)
-disp_fix  = [[-38, 50], [42, 50]];     // M3 screws into the base (X, z above the table frame)
-m5_tap    = 4.4;                       // hole for the bracket's M5 x 8 screws threading into plastic
+// Optional Ender 3 screen on the front: the bare board with its knob, without the Ender's metal bracket. Board sizes are
+// from Creality's published lcd.step. Face axes: x, v up the slope, w out of the face, with zero at the middle of the
+// board's back. The base always has the two screw bosses, so the screen can be added later.
+disp_a    = 40;                        // slope of the face
+disp_o    = [58, 31];                  // that zero: distance in front of the base, height above the table frame
+disp_z    = -5;                        // lower edge of the holder, 1 mm above the table on 6 mm feet
+disp_w    = 50.5;                      // half width of the holder. The board is 93 x 87
+disp_v    = [-49, 46];                 // lower and upper edge of the face
+disp_f    = 15;                        // front of the face. The glass is at 14.6
+disp_hole = [43.95, -23.95, 40.95];    // the board's four 3.1 mm holes: +-x, v, v
+disp_win  = [-39.9, 39.5, -17.7, 34.7];// window: the screen's metal frame (78 x 51) + 0.7 all round
+disp_knob = [31.1, -33.5];             // knob shaft
+disp_fix  = [[-38, 50], [42, 50]];     // the holder hangs on two M3 x 12 screws in the base (X, z above the table frame)
 sw_z = [brg_lo + b608[1] + 0.2, brg_hi - 0.1];  sw_grub_z = 21.7;   // shaft_worm's ends, and its grub screws
 
 module base() difference() {
@@ -681,40 +685,59 @@ module fit_test() {
 }
 
 // ============================================================ OPTIONAL DISPLAY
-// A tray for the stock Ender 3 / Ender 3 Pro display. The display's steel bracket bolts to the front of the tray with
-// its own two M5 x 8 screws and becomes the lid. The tray screws to the front of the base.
-function disp_top(y) = 41.4 + (y - 2)*tan(25);                             // just under the bracket's sloping face
-module disp_frame() translate([0, -wb - disp_d, disp_z]) children();
+// A one-piece holder for the bare Ender 3 / Ender 3 Pro screen board. Four M3 screws from behind hold the board on posts.
+// It is open below and behind, and hangs on two screw heads on the front of the base. Printed face down.
+function disp_p(v, w) = [v*cos(disp_a) - w*sin(disp_a), v*sin(disp_a) + w*cos(disp_a)];
+module disp_frame() translate([0, -wb - disp_o[0], disp_o[1]]) children();
+module disp_face() disp_frame() rotate([disp_a,0,0]) children();           // x, v, w
 module disp_prism(x, pts) translate([-x, 0, 0]) rotate([90,0,90]) linear_extrude(2*x) polygon(pts);
-module display_stand() disp_frame() difference() {
-    union() {
-        difference() {
-            disp_prism(disp_w, [[2.7,0], [disp_d,0], [disp_d,73], [112.5,84.5], [112.5,90], [108.5,90], [108.5,disp_top(108.5)-1.5],
-                                [103,disp_top(103)], [8,disp_top(8)], [6,39], [2.7,39]]);
-            disp_prism(disp_w-3.2, [[7.2,3], [disp_d-4,3], [disp_d-4,71.3], [108.5,82.8], [108.5,120], [7.2,120]]);
+module display_stand() {
+    t = 3.2;  back = 2.8;  lo = disp_z - disp_o[1];
+    a = disp_p(disp_v[0], disp_f);  b = disp_p(disp_v[1], disp_f);  c = disp_p(disp_v[1]+60, disp_f-60);   // the top runs at 45 deg to the bed
+    top = b[1] + (c[1]-b[1])*(disp_o[0]-b[0])/(c[0]-b[0]);
+    difference() {
+        disp_frame() difference() {
+            disp_prism(disp_w, [[a[0],lo], a, b, [disp_o[0],top], [disp_o[0],lo]]);
+            intersection() {                                               // hollow, open below
+                disp_prism(disp_w-t, [[a[0]+t,lo-1], [a[0]+t,60], [disp_o[0]-back,60], [disp_o[0]-back,lo-1]]);
+                rotate([disp_a,0,0]) disp_prism(disp_w, [[-150,-150], [-150,disp_f-3], [disp_v[1]+3-t*sqrt(2),disp_f-3], [disp_v[1]+153-t*sqrt(2),disp_f-153]]);
+            }
+            box(-disp_w+t, disp_w-t, disp_o[0]-back-1, disp_o[0]+1, lo-1, 37-disp_o[1]);     // open behind, below the hooks
         }
-        box(-disp_w, -disp_w+42, 2.7, 13.5, 0, 38);                        // block for the bracket's screws
+        disp_face() {
+            hull() {                                                       // window, wider at the front
+                box(disp_win[0], disp_win[1], disp_win[2], disp_win[3], disp_f-4, disp_f-1.2);
+                box(disp_win[0]-1.2, disp_win[1]+1.2, disp_win[2]-1.2, disp_win[3]+1.2, disp_f, disp_f+1);
+            }
+            zcyl(disp_knob[0], disp_knob[1], disp_f-4, disp_f+1, 10);
+        }
+        for (p = disp_fix) {                                               // keyholes: on over the screw heads, then down
+            ycyl(p[0], -wb-back-1, -wb+1, p[1]-7.5, 6.6, 32);
+            hull() for (z = [p[1]-7.5, p[1]]) ycyl(p[0], -wb-back-1, -wb+1, z, 3.5, 24);
+        }
+        for (s = [-1,1]) translate([0,0,disp_z]) hull() {                  // ribbon out at either side, nothing to thread
+            box(s*(disp_w-6), s*(disp_w+1), -wb-45, -wb-15, -1, 4);
+            box(s*(disp_w-6), s*(disp_w+1), -wb-41, -wb-19, -1, 8);
+        }
     }
-    for (p = disp_bolt) ycyl(p[0], 0, 20, p[1], m5_tap, 24);
-    for (p = disp_fix) ycyl(p[0], disp_d-6, disp_d+1, p[1]-disp_z, m3_clr, 24);
-    for (s = [-1,1]) hull() {                                              // ribbon out at either side
-        box(s*(disp_w-6), s*(disp_w+1), 88, 116, 8, 18);
-        box(s*(disp_w-6), s*(disp_w+1), 92, 112, 8, 22);
+    disp_face() for (x = [-1,1]*disp_hole[0], v = [disp_hole[1], disp_hole[2]]) difference() {
+        zcyl(x, v, 6, disp_f-2, 7);
+        zcyl(x, v, 5, disp_f-1.5, m3_tap, 24);
     }
 }
-// The display itself, for the assembly view and the clash check only
-module ender_display() disp_frame() {
-    color("DimGray") {
-        box(-51, 51, 0.45, 2.45, 1, 43);
-        translate([0, 0.45, 43.9]) rotate([25,0,0]) difference() {
-            box(-51, 51, 0, 113.7, -2, 0);
-            box(-39.5, 40.3, 49.4, 101.4, -3, 1);
-        }
+// The screen itself, for the assembly view and the clash check only
+module ender_display() disp_face() {
+    color("SeaGreen") {
+        box(-46.5, 46.5, -43.5, 43.5, 0, 1.5);
+        box(-46.5, 46.5, -26.5, 43.5, 4.5, 6);
     }
-    translate([0, 0.45, 43.9]) rotate([25,0,0]) {
-        color("RoyalBlue") box(-39.4, 40.2, 48.5, 102.5, -8, -2.1);
-        color("SeaGreen") box(-45.5, 47.5, 24, 111, -18.5, -8);
-        color("Black") { box(-15.6, 5.4, 98, 108, -34, -18.5);  zcyl(32.1, 32.5, 2, 15, 25); }
+    color("RoyalBlue") box(-39.2, 38.8, -17, 34, 6, 14.6);
+    color("DimGray") {
+        box(-16.5, 4.5, 28.5, 38.5, -20, 0);
+        box(10.5, 31.5, 28.5, 38.5, -20, 0);
+        zcyl(8.5, -34.5, -10, 0, 13);
+        zcyl(disp_knob[0], disp_knob[1], 1.5, 16.5, 7);
+        zcyl(disp_knob[0], disp_knob[1], 16.5, 29.5, 25);
     }
 }
 
@@ -736,7 +759,7 @@ module print_part(p) {
     else if (p == "bushing") bushing();
     else if (p == "link_idler") translate([0,0,idl_w]) rotate([180,0,0]) link_idler();
     else if (p == "board_plate") board_plate();
-    else if (p == "display_stand") translate([0, wb, -disp_z]) display_stand();
+    else if (p == "display_stand") translate([0,0,disp_f]) rotate([180,0,0]) rotate([-disp_a,0,0]) translate([0, wb+disp_o[0], -disp_o[1]]) display_stand();   // face down
     else if (p == "fit_test") fit_test();
 }
 
