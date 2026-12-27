@@ -9,9 +9,97 @@ Parametric OpenSCAD models of every printed part, with STLs ready to slice.
 - `export.sh`: re-exports every STL into `stl/` after you change a parameter.
 - `stl/`: the STLs, already turned onto the bed in their print orientation.
 
-## Revision 10: built from old Enders
+## Revision 11: fewer than half the parts
 
-![Level 1 with the base see-through: the Ender board, uprights, collars and belt grips](../render/inside-base.png)
+![One roller lifted out of the deck](../render/roller-lift-out.png)
+
+| Revision 10 | Now |
+| --- | --- |
+| `roller_rod`, `roller_left` and `roller_right`, belt strips and glue | `roller`: one piece, with six O-ring grooves. Its bearings snap into slots that open upward |
+| Four `collar` per level, and `gauge` | An M5 screw, a 625ZZ and a T-nut at each deck corner |
+| `pin` | M4 × 16 screws |
+| `crank_shaft`, `crank_arm_cap` and `crank_arm_drive` | `crank_shaft` with its +X arm in one piece, and `crank_arm`. They drop into open towers |
+| `board_plate` and a bay in the base | The board stays in its Ender case. `board_bay = true` brings the bay back |
+
+- **Base:** 7 mm deeper (187 mm), so that the outer rollers lift out past the deck pivots.
+- **Frames:** both are the same height now, and mirror images of each other. The bolts set the 3° caps-up bias.
+- **`level_worm`:** the hub is under the thread, so the back roller can be lifted past it.
+- **Fixed from revision 10:** at full caps-down tilt the level worm just touched the edge of the back roller's link gear, and the idlers overlapped `roller_right` by 0.3 mm.
+
+**Checks.** All STLs are closed solids. With 3 levels, the moving parts, uprights, pivots, bottles, O-rings, bearings and motor were checked against each other every 15° of crank angle, and nothing overlaps. The gears mesh freely, with at least 6° of play between level worm and roller. Each roller was also moved straight up out of the deck: only the snap lips touch it. The script is [`tools/clash_check.py`](../tools/clash_check.py). Nothing has been test printed.
+
+## Print list
+
+PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every part fits a 256 × 256 mm bed, and no part needs supports. Print gears, worms, rollers and the crankshaft at 100 % infill.
+
+### Base kit (print once)
+
+| STL | Qty | Notes |
+| --- | --- | --- |
+| `fit_test` | 1 | Print first. See below |
+| `base` | 1 | 232 × 187 mm, floor down. Holds the crank towers, motor posts and the guides for the frames |
+| `base_lid` | 1 | Top face down, so the bearing seat and motor pocket open upward. Holds the upper shaft bearing, and its ribs hold the crankshaft bearings down |
+| `frame_cap` | 1 | +X frame with two sockets, lying on its outer face. 6 walls |
+| `frame_drive` | 1 | −X frame, the mirror image. 6 walls |
+| `crank_shaft` | 1 | With the +X arm and home flag, lying on its flat. Use a brim |
+| `crank_arm` | 1 | −X arm |
+| `crank_wheel` | 1 | 30T worm wheel. 0.12 mm layers |
+| `shaft_worm` | 1 | 35T gear and base worm. 0.12 mm layers |
+| `motor_pinion` | 1 | 33T gear. 0.12 mm layers |
+
+### Per level
+
+| STL | Qty | Notes |
+| --- | --- | --- |
+| `deck` | 1 | 223 × 135 mm, tray side down |
+| `level_worm` | 1 | Standing on its hub. 0.12 mm layers |
+| `roller` | 4 | 216 mm, standing on end. 0.12 mm layers through the gears, 100 % infill, a wide brim, and slow above 150 mm |
+| `link_idler` | 2 | Flat |
+
+### Optional
+
+| STL | Qty | Notes |
+| --- | --- | --- |
+| `bushing` | as needed | Stands in for a 608ZZ if you run short. It adds friction and wears, so use it on the rollers only |
+
+**What `fit_test` checks:** bearing seats at −0.1 / 0 / +0.1 / +0.2 mm (`fit_brg`); keyed holes at +0.05 / 0.15 / 0.25 / 0.35 mm for the piece of crankshaft that prints with it (`fit_d`); M4 screw holes (`m4_tap`); two roller slots to snap a 608ZZ into (`fit_snap`); a deck pivot's seat; the yoke slot (`fit_yoke`); a slice of socket that should slide over an upright (`fit_ext`) and in its guide (`fit_slide`); and the end of a roller, to try a 608ZZ and an O-ring on.
+
+## Hardware the printed parts need
+
+| Item | Where | Qty | From |
+| --- | --- | --- | --- |
+| 608ZZ (8 × 22 × 7 mm) | 8 per level, 2 on the crankshaft, 2 on the drive shaft | 12 / 20 / 28 for 1 / 2 / 3 levels | your stock |
+| 625ZZ (5 × 16 × 5 mm) | Deck pivots, 4 per level, and 2 crank pins | 6 / 10 / 14 | Ender 3 wheels |
+| 8 mm lead screw, 140 / 230 / 320 mm | Drive shaft for 1 / 2 / 3 levels | 1 | Ender 3 |
+| NEMA 17, up to 40 mm long | Motor | 1 | Ender 3 |
+| Endstop | Home switch | 1 | Ender 3 |
+| 2020 extrusion, 120 / 210 / 300 mm | Uprights for 1 / 2 / 3 levels | 4 | Ender 3 X beams and top bars |
+| O-ring AS568-111, 7/16" × 5/8" × 3/32" (or 11 × 2.5 mm) | Rollers, 3 under each bottle | 24 per level | buy |
+| M5 × 12 button-head screw (head up to 9.5 mm across and 2.75 mm tall) and M5 T-nut for 2020 | Deck pivots | 4 of each per level | Ender 3, or buy |
+| 1 mm M5 shim, up to 10 mm across | Both sides of each deck pivot bearing | 8 per level | Ender 3 wheels |
+| M4 × 16 | Idlers and sockets | 2 per level + 4 | Ender 3 |
+| M5 × 25 to 30 bolt (head up to 5 mm tall), lock nut and 1 mm shim | Crank pins | 2 of each | Ender 3 wheels |
+| M3 × 20 | Motor, up through the base floor | 4 | Ender 3 |
+| M3 × 8 to 12 | Lid (4 countersunk), endstop | 6 | Ender 3 |
+| M3 × 6 grub screw | `shaft_worm` 2, `crank_wheel` 1, `crank_arm` 1, `motor_pinion` 1, `level_worm` 1 per level | 5 + 1 per level | Ender 3 pulleys and coupling |
+| Bambu X1C feet, 28 × 9 mm | Base floor pockets | 4 | owned |
+
+The screw lengths are what the parts need. Check them against what your Ender 3 gave you before you start.
+
+## Assembly notes
+
+- **Rollers:** roll the O-rings on from the nearer end, so none has to pass the gears. Slide a 608ZZ onto each end, line both bearings up with their slots and press down until they snap in. If they are too tight or too loose, change `fit_snap`.
+- **Crankshaft:** build it on the bench with its bearings, wheel, both arms and both crank pins, hook the frames on, and lower it all in from above. Turn `shaft_worm` to wind the wheel down into mesh.
+- **Levels:** tighten the pivot screws from inside the deck before the rollers go in. Slide the level worm onto the shaft before the back roller too.
+- The [design document](../docs/design.md#assembly-and-adding-a-level) has the full order.
+- **Worm grub screws:** reach the ones on `shaft_worm` through the hole in the back of the base, and each level worm's from behind, just under the deck. File the lead screw's thread flat at each grub.
+- Check the endstop post and the cable slot at the back against your parts before printing the base.
+
+## Earlier revisions
+
+These notes describe how the design got here. Many of the parts they mention no longer exist.
+
+### Revision 10: built from old Enders
 
 | Part of the Ender | Used for |
 | --- | --- |
@@ -29,83 +117,6 @@ Parametric OpenSCAD models of every printed part, with STLs ready to slice.
 - **`base_lid`** now exports top face down. The other way up, the motor pocket was a 43 mm bridge. The part itself is the same.
 
 **Checks.** All STLs are closed solids. With 3 levels, the moving parts, uprights, collars, bottles, bearings, motor and a 104 × 83 mm board space were checked against each other every 15° of crank angle, and nothing overlaps. The gears still mesh freely, as in revision 9. Nothing has been test printed.
-
-## Print list
-
-PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every part fits a 256 × 256 mm bed, and no part needs supports. Print gears, worms, rods and pins at 100 % infill.
-
-### Base kit (print once)
-
-| STL | Qty | Notes |
-| --- | --- | --- |
-| `fit_test` | 1 | Print first. See below |
-| `base` | 1 | 232 × 180 mm, floor down. Holds the crank towers, motor posts, board bay and the guides for the frames |
-| `base_lid` | 1 | Top face down, so the bearing seat and motor pocket open upward. Holds the upper shaft bearing |
-| `frame_cap` | 1 | +X frame with two sockets, lying on its outer face. 6 walls |
-| `frame_drive` | 1 | −X frame, 10 mm shorter for the 3° caps-up bias. 6 walls |
-| `crank_shaft` | 1 | Lying on its flat. Use a brim |
-| `crank_arm_cap` | 1 | +X arm with the home flag |
-| `crank_arm_drive` | 1 | −X arm |
-| `crank_wheel` | 1 | 30T worm wheel. 0.12 mm layers |
-| `shaft_worm` | 1 | 35T gear and base worm. 0.12 mm layers |
-| `motor_pinion` | 1 | 33T gear. 0.12 mm layers |
-| `board_plate` | 1 | Holds the control board. Set the hole spacing for your board first |
-| `gauge` | 1 | Sets the gap between levels |
-
-### Per level
-
-| STL | Qty | Notes |
-| --- | --- | --- |
-| `deck` | 1 | 218 × 129 mm, tray side down |
-| `level_worm` | 1 | Standing on its hub. 0.12 mm layers |
-| `roller_rod` | 4 | 216 mm, lying on its flat. Use a brim |
-| `roller_left` | 4 | Sleeve with both gears, standing on the gear end. 0.12 mm layers, use a brim |
-| `roller_right` | 4 | Plain sleeve, standing. Use a brim |
-| `link_idler` | 2 | Flat |
-| `pin` | 2 | Idler axles, lying on the flat |
-| `collar` | 4 | Lying flat, 100 % infill |
-
-### Optional
-
-| STL | Qty | Notes |
-| --- | --- | --- |
-| `bushing` | as needed | Stands in for a 608ZZ if you run short. It adds friction and wears, so use it on the rollers only |
-
-**What `fit_test` checks:** bearing seats at −0.1 / 0 / +0.1 / +0.2 mm (`fit_brg`); keyed holes at +0.05 / 0.15 / 0.25 / 0.35 mm for the rod piece that prints with it (the snug one is `fit_grip`, a free one is `fit_d`); three pin holes; the yoke slot (`fit_yoke`); a slice of socket that should slide over an upright (`fit_ext`) and in its guide (`fit_slide`); and one belt grip to try a strip on. The rod piece should also slide into a 608ZZ.
-
-## Hardware the printed parts need
-
-| Item | Where | Qty | From |
-| --- | --- | --- | --- |
-| 608ZZ (8 × 22 × 7 mm) | 8 per level, 2 on the crankshaft, 2 on the drive shaft | 12 / 20 / 28 for 1 / 2 / 3 levels | your stock |
-| 625ZZ (5 × 16 × 5 mm) | Crank pins | 2 | your stock |
-| 8 mm lead screw, 140 / 230 / 320 mm | Drive shaft for 1 / 2 / 3 levels | 1 | Ender 3 |
-| NEMA 17, up to 40 mm long | Motor | 1 | Ender 3 |
-| Endstop | Home switch | 1 | Ender 3 |
-| 2020 extrusion, 120 / 210 / 300 mm | Uprights for 1 / 2 / 3 levels | 4 | Ender 3 X beams and top bars |
-| GT2 belt, 48 mm strips (24 teeth) | Roller grips | 16 per level | Ender 3 |
-| M4 × 16 | Collars and sockets | 4 per level + 4 | Ender 3 |
-| M5 × 25 to 30 bolt (head up to 5 mm tall), lock nut and 1 mm shim | Crank pins | 2 of each | Ender 3 wheels |
-| M3 × 20 | Motor, up through the base floor | 4 | Ender 3 |
-| M3 × 8 to 12 | Lid (4 countersunk), electronics, endstop | about 14 | Ender 3 |
-| M3 × 6 grub screw | `shaft_worm` 2, `crank_wheel` 1, `motor_pinion` 1, `level_worm` 1 per level | 4 + 1 per level | Ender 3 pulleys and coupling |
-| Bambu X1C feet, 28 × 9 mm | Base floor pockets | 4 | owned |
-
-The screw lengths are what the parts need. Check them against what your Ender 3 gave you before you start.
-
-## Assembly notes
-
-- **Rollers:** press the eight bearings into the deck from inside the tray. Wrap each belt strip round its toothed seat, teeth inward, with superglue, and check that the ends meet. Hold `roller_left` (gears toward the middle) and `roller_right` in place and push a rod through from the −X side, flat to flat. The last 6 mm grips the rod so it can't walk out. If it is loose, reduce `fit_grip` or add a dot of glue there.
-- **Idlers:** hold each `link_idler` next to its stop post and push a pin through both. The idlers sit between rollers 2 and 3 and rollers 3 and 4. Roller 1 turns freely.
-- **Crankshaft:** stand `shaft_worm` on its floor bearing first. Fit only the +X tower's bearing. Put `crank_wheel` on the crankshaft, feed the shaft in at a slant through the empty −X tower, and press that tower's bearing on last. With both bearings in, there is no room to get the shaft in. The arms only fit 180° apart, because the flat keys them.
-- **Frames:** push the uprights to the bottom of their sockets and clamp them. Bolt a shim and a 625ZZ to each crank arm, head in the arm's flat seat, and put the bearing in the yoke slot. Lower the frame and arm into the base together, with the crankshaft slid 13 mm out of the way, then slide it into the arm. The bolts can't be reached afterwards. The [design document](../docs/design.md#assembly-and-adding-a-level) has the full order.
-- **Levels:** hang the four collars on the deck first, then lower them over the uprights together. Level 1 rests on the sockets. Use `gauge` between collars for the levels above.
-- **Worm grub screws:** reach the ones on `shaft_worm` through the hole in the back of the base, and each level worm's through the hole in the deck's tunnel. File the lead screw's thread flat at each grub.
-- Check the endstop post, the supply slot at the back and the two windows at the front against your parts before printing the base.
-
-## Earlier revisions
-
-These notes describe how the design got here. Many of the parts they mention no longer exist.
 
 ### Revision 9: the shortest shopping list
 

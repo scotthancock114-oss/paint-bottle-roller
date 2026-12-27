@@ -89,25 +89,27 @@ const lblG=new THREE.CylinderGeometry(13.06,13.06,46,56,1,true).rotateZ(-PI/2).t
 function bottle(p,i){const g=new THREE.Group();p.add(g);const[c,n]=COL[i%12];add(g,bodyG,M(new THREE.Color(c),{roughness:.25}));add(g,capG,m.cap);add(g,ribs,m.cap);
  const l=add(g,lblG,M(0xffffff,{map:label(c,n),roughness:.5}));return g;}
 // ---- build
+const oring=new THREE.TorusGeometry(6.81,1.31,20,72).rotateY(PI/2);
 const bias=97*Math.tan(3*D),LV=+(new URLSearchParams(location.search).get('levels')||2),RY_=[-43.5,-14.5,14.5,43.5];
 const LVG=[],decks=[],rollers=[],bottles=[],lifts={1:[],'-1':[]},yk={},cr={},xgears=[],xbelts=[];let wheel,motorS,sh8,beltO;const idl=[];
 const SX=-19,SY=58,CY=28.75,MX=15,MY=58;
 const yplane=(p,y)=>{const g=new THREE.Group();g.rotation.z=-PI/2;g.position.y=y;p.add(g);return g;}; // belts in an XZ plane: local y = x
 async function build(){
- const names={base:I(),base_lid:T(0,0,56),deck:I(),roller_left:mul(T(-5,0,0),RY(-90),RZ(-90)),roller_right:mul(T(-4.8,0,0),RY(90),RZ(90)),roller_rod:T(0,0,-2.793),crank_shaft:mul(RX(90),T(0,0,-2.793)),pin:T(0,0,-2.121),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:mul(T(0,0,19),RX(180)),link_idler:mul(T(-4.5,0,0),RY(-90)),collar:T(0,0,-2.475),board_plate:T(-61,-84,6),
-  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-110.35)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-110.35)),crank_arm_cap:mul(RY(-90),T(0,0,-88)),crank_arm_drive:mul(RY(90),T(0,0,-88)),crank_wheel:mul(RX(180),RY(90))};
+ const FL=I().set(1,0,0,0, 0,1,0,0, 0,0,-1,0, 0,0,0,1); // mirror, undone by the crankshaft's print turn
+ const names={base:I(),base_lid:mul(T(0,0,62),RX(180)),deck:I(),roller:mul(T(-108,0,0),RY(90)),crank_shaft:mul(RX(90),FL,RX(200),T(0,0,-2.793)),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:T(0,0,-22),link_idler:mul(T(-4.5,0,0),RY(-90),T(0,0,8),RX(180)),
+  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-110.35)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-110.35)),crank_arm:mul(RY(90),T(0,0,-88)),crank_wheel:mul(RX(180),RY(90))};
  await Promise.all(Object.entries(names).map(async([k,v])=>G[k]=await stl(k,v)));
  const W0=new THREE.Group();scene.add(W0);
  add(W0,G.base,m.base);add(W0,G.base_lid,m.lid);
  for(const a of[-72,72])for(const b of[-60,60]){const f=add(W0,new THREE.CylinderGeometry(14,14,9,40).rotateX(PI/2),m.rubber,a,b,-1.5);}
  window.disp=new THREE.Group();
  // crankshaft
- const sh=new THREE.Group();sh.position.set(0,CY,35);W0.add(sh);add(sh,G.crank_shaft,m.rod);wheel=new THREE.Group();sh.add(wheel);add(wheel,G.crank_wheel,m.pul,SX-5,0,0);
- for(const s of[1,-1]){b608(W0,s*71.45,CY,35);const c=new THREE.Group();sh.add(c);cr[s]=c;add(c,s>0?G.crank_arm_cap:G.crank_arm_drive,m.crank);
+ const sh=new THREE.Group();sh.position.set(0,CY,35);W0.add(sh);wheel=new THREE.Group();sh.add(wheel);add(wheel,G.crank_wheel,m.pul,SX-5,0,0);
+ for(const s of[1,-1]){b608(W0,s*71.45,CY,35);const c=new THREE.Group();sh.add(c);cr[s]=c;add(c,s>0?G.crank_shaft:G.crank_arm,m.crank);
   xc(c,s*73,s*101,0,17,5,m.steel);xc(c,s*70.5,s*74,0,17,8.5,m.steel);bearing(c,s*93.5,0,17);xc(c,s*97,s*101,0,17,8,m.steel,6);
-  const y=new THREE.Group();W0.add(y);yk[s]=y;add(y,s>0?G.frame_cap:G.frame_drive,m.lift);for(const b of[1,-1])extr(y,s*97,b*71.35,25.8,25.8+[120,210,300][LV-1]);
+  const y=new THREE.Group();W0.add(y);yk[s]=y;add(y,s>0?G.frame_cap:G.frame_drive,m.lift);for(const b of[1,-1])extr(y,s*97,b*74.85,25.8,25.8+[120,210,300][LV-1]);
   for(let n=0;n<LV;n++){const g=new THREE.Group();W0.add(g);g.userData.z=124+90*n;lifts[s].push(g);LVG.push(g);
-   for(const b of[1,-1]){const c=add(g,G.collar,m.crank,s*97,b*71.35,0);if(b<0)c.rotation.z=PI;yc(g,s*97,b*89.7,b*93.7,3.5,7,m.steel);}}}
+   for(const b of[1,-1]){yc(g,s*97,b*58.85,b*63.85,0,16,m.steel,40);yc(g,s*97,b*58.8,b*63.9,0,12.6,m.alu,40);yc(g,s*97,b*57.85,b*66,0,8.4,m.steel);yc(g,s*97,b*55.1,b*57.85,0,9.5,m.steel);yc(g,s*97,b*55.05,b*56,0,3.4,m.motor,6);}}}
  // the one motor, shaft down, and the vertical shaft it drives
  {const g=new THREE.Group();g.position.set(MX,MY,19);g.rotation.y=-PI/2;W0.add(g);nema(g,0,1,0,0).userData.shaft.visible=false;}
  motorS=new THREE.Group();motorS.position.set(MX,MY,0);W0.add(motorS);add(motorS,G.motor_pinion,m.pul);zc(motorS,0,0,-4,19,5,m.steel);
@@ -115,16 +117,14 @@ async function build(){
  for(let n=0;n<LV;n++)add(sh8,G.level_worm,m.pul,0,0,105.3+90*n);
  for(const z of[1.2,52.5]){zc(W0,SX,SY,z,z+7,22,m.steel);zc(W0,SX,SY,z-.05,z+7.05,18,m.alu);}
  // electronics
- add(W0,G.board_plate,m.lid);bx(W0,[-49,-80,12],[51,-2,13.6],m.pcb);bx(W0,[-10,-46,13.6],[4,-32,15],m.chip);
- for(let k=0;k<4;k++)bx(W0,[-42+k*17,-24,13.6],[-32+k*17,-14,20],m.alu);bx(W0,[24,-80,13.6],[38,-66,15.4],m.alu);bx(W0,[-44,-79,13.6],[-20,-70,22],m.cap);bx(W0,[30,-14,13.6],[48,-4,23],m.btn);
  bx(W0,[75.2,CY-43,30],[83,CY-31.5,48],m.chip);
  // levels
  for(let n=0;n<LV;n++){const o=new THREE.Group();W0.add(o);const d=new THREE.Group();d.position.set(97,0,-32);o.add(d);o.userData.z=124+90*n;decks.push(o);LVG.push(o);o.userData.d=d;
   add(d,G.deck,m.deck);
-  RY_.forEach((y,k)=>{const g=new THREE.Group();g.position.set(0,y,14);d.add(g);rollers.push(g);add(g,G.roller_rod,m.rod);add(g,G.roller_left,m.roller);add(g,G.roller_right,m.roller);
-   for(const x of[-85,-50,20,55])xc(g,x-3,x+3,0,0,16,m.rubber,48);
-   for(const s of[1,-1])b608(d,s*104.5,y,14);});
-  for(const y of[0,29]){const g=new THREE.Group();g.position.set(0,y,14);d.add(g);idl.push(g);add(g,G.link_idler,m.pul);add(d,G.pin,m.rod,-13.1,y,14);}
+  RY_.forEach((y,k)=>{const g=new THREE.Group();g.position.set(0,y,14);d.add(g);rollers.push(g);add(g,G.roller,m.roller);
+   for(const x of[-85,-67.5,-50,20,37.5,55])add(g,oring,m.rubber,x,0,0);
+   for(const s of[1,-1])b608(g,s*104.5,0,0);});
+  for(const y of[0,29]){const g=new THREE.Group();g.position.set(0,y,14);d.add(g);idl.push(g);add(g,G.link_idler,m.pul);xc(d,-12.9,3,y,14,4,m.steel);xc(d,-16.4,-12.9,y,14,7,m.steel);xc(d,-16.5,-15,y,14,3.4,m.motor,6);}
   let i=0;for(const y of[-29,0,29])for(const x of[-98.5,6.5]){const b=bottle(d,(n*6+i*(n?5:1)+n)%12);b.position.set(x,y,29.2);b.userData.o=i*1.1+n;bottles.push(b);i++;}
  }
  const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.28}));gr.position.z=-6;gr.receiveShadow=true;scene.add(gr);window.ground=gr;
@@ -147,14 +147,13 @@ export const shots=[
  {n:330,sp:1,fov:28,ghost:.13,cam:mv([[0,0,30],26,24,540],[[0,0,30],-26,30,540]),ti:'Inside the base',tx:'A worm on the upright shaft turns two cranks, set half a turn apart'},
  {n:210,sp:.15,fov:28,ghost:.1,hideLv:1,cam:mv([[0,48,20],150,34,290],[[0,48,20],196,30,270]),ti:'One motor drives everything',tx:'Two printed gears turn the upright shaft. The shaft is an Ender lead screw.'},
  {n:300,sp:1,fov:28,gbox:.16,hideBt:1,cam:mv([[-12,25,112],150,34,250],[[-12,25,112],200,40,230]),ti:'At each level',tx:'A worm on the shaft turns one roller, and small gears pass it to two more (bottles removed)'},
- {n:240,sp:2,fov:28,cam:mv([[60,0,112],48,12,620],[[60,0,112],80,16,560]),ti:'Ender extrusion uprights',tx:'Yellow collars clamp each level at the height you want'},
- {n:240,sp:1,fov:28,cam:mv([[-20,-25,112],-10,36,360],[[35,-25,112],20,32,330]),ti:'Rollers',tx:'Strips of Ender belt grip and spin each bottle'},
- {n:180,sp:1,fov:28,ghost:.13,cam:mv([[0,-40,8],-14,46,360],[[0,-40,8],10,40,330]),hideLv:1,ti:'An Ender control board runs it',tx:'It keeps its own firmware and plays a motion file from the SD card'}];
+ {n:240,sp:2,fov:28,cam:mv([[60,0,112],48,12,620],[[60,0,112],80,16,560]),ti:'Ender extrusion uprights',tx:'Each level pivots on four bolts and bearings, held by T-nuts at the height you want'},
+ {n:240,sp:1,fov:28,cam:mv([[-20,-25,112],-10,36,360],[[35,-25,112],20,32,330]),ti:'Rollers',tx:'Each roller prints in one piece. Three O-rings grip each bottle, and the rollers lift out for cleaning'}];
 let f0=0;let t0=0;for(const s of shots){s.f0=f0;s.t0=t0;f0+=s.n;t0+=s.n/30*s.sp;}
 const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 {const c=bg.getContext('2d'),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dfe4e6');g.addColorStop(.55,'#eef0ef');g.addColorStop(1,'#d9dddd');c.fillStyle=g;c.fillRect(0,0,W,H);}
 window.total=f0;window.shotsInfo=shots.map(s=>[s.f0,s.n]);
-window.frame=(f,over={})=>{const i=shots.findIndex(s=>f<s.f0+s.n),s={...shots[i],...over,...(over.view?{cam:()=>[sph(...over.view),over.view[0]]}:{})},t=(f-s.f0)/(i?s.n-1:s.n);pose(over.tau??s.t0+(f-s.f0)/30*s.sp);for(const o of LVG)o.visible=!s.hideLv;for(const o of bottles)o.visible=!s.hideBt;
+window.frame=(f,over={})=>{const i=shots.findIndex(s=>f<s.f0+s.n),s={...shots[i],...over,...(over.view?{cam:()=>[sph(...over.view),over.view[0]]}:{})},t=(f-s.f0)/(i?s.n-1:s.n);pose(over.tau??s.t0+(f-s.f0)/30*s.sp);for(const o of LVG)o.visible=!s.hideLv;rollers[1].position.z=14+(over.lift||0);for(const o of bottles)o.visible=!s.hideBt;
  m.deck.transparent=!!s.gbox;m.deck.opacity=s.gbox??1;m.deck.depthWrite=!s.gbox;if(m.deck._t!==m.deck.transparent){m.deck._t=m.deck.transparent;m.deck.needsUpdate=true;}
  for(const g of ghost){const o=s.ghost??1;if(g.transparent!==(o<1)){g.transparent=o<1;g.needsUpdate=true;}g.opacity=o;g.depthWrite=o==1;}
  scene.traverse(k=>{if(k.isMesh&&ghost.includes(k.material))k.castShadow=!s.ghost;});
