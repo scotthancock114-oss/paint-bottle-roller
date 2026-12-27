@@ -20,7 +20,7 @@ Heights are at the top of the stroke with the uprights cut to length. With uncut
 
 ![The 2-level version](../render/2-level-roller.png)
 
-The design assumes a 26 × 92 mm bottle. **The bottle stops are fixed, so measure one before printing the decks.**
+The design assumes a 26 × 92 mm bottle. **Measure one before printing anything but the fit test.** The length sets the size of the base, lid, crankshaft, rollers and decks.
 
 ## Layout and dimensions
 
@@ -128,7 +128,7 @@ The motor gives roughly 0.2 Nm at this speed, so there should be about 4× margi
 
 | Part | Cost |
 | --- | --- |
-| PETG filament, roughly 1.2, 1.6 or 2.0 kg for 1, 2 or 3 levels | what you have, or ~$15 a kg |
+| PETG filament, roughly 1.2, 1.5 or 1.9 kg for 1, 2 or 3 levels | what you have, or ~$15 a kg |
 | #111 nitrile O-rings, 7/16" × 5/8" × 3/32": 24 per level | a pack of 100 covers 3 levels |
 | M5 T-nuts for 2020 extrusion: 4 per level | only if the Enders have too few |
 | M5 × 12 button-head screws: 4 per level | or cut longer Ender ones to 12 mm |

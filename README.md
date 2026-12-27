@@ -18,7 +18,7 @@ The base is 241 × 187 mm, and the rubber feet add 6 mm to the height. The Ender
 
 | Buy | For 1 / 2 / 3 levels |
 | --- | --- |
-| PETG filament | roughly 1.2 / 1.6 / 2.0 kg |
+| PETG filament | roughly 1.2 / 1.5 / 1.9 kg |
 | #111 nitrile O-rings, 7/16" × 5/8" × 3/32" (or 11 × 2.5 mm) | 24 / 48 / 72 |
 | M5 T-nuts for 2020 extrusion, if the Enders don't have enough | 4 / 8 / 12 |
 | M5 × 12 button-head screws, or longer Ender ones cut down | 4 / 8 / 12 |
@@ -85,7 +85,7 @@ The orange printed frames hold the extrusion. Each deck corner turns on a bolt a
 
 ## Build it
 
-1. **Measure a bottle.** The stops are fixed for 26 × 92 mm bottles. Set `bottle_d` and `bottle_l` in [`paint_roller.scad`](cad/paint_roller.scad) if yours differ, then run `cad/export.sh`.
+1. **Measure a bottle before you print anything but the fit test.** The stops are fixed for 26 × 92 mm bottles, and the length also sets the size of the base, lid, crankshaft, rollers and decks. Set `bottle_d` and `bottle_l` in [`paint_roller.scad`](cad/paint_roller.scad) if yours differ, then run `cad/export.sh`.
 2. **Print the fit test.** Print [`fit_test.stl`](cad/stl/fit_test.stl) and check the bearing, extrusion, O-ring and snap fits. Then print one `roller` and check it for wobble before the rest.
 3. **Print the parts.** They are PETG, need no supports and need a 256 × 256 mm bed. The [print list](cad/README.md#print-list) has quantities and settings.
 4. **Assemble and wire it.** Follow the [assembly steps](docs/design.md#assembly-and-adding-a-level), the [CAD assembly notes](cad/README.md#assembly-notes) and the [wiring](docs/design.md#electronics-wiring-and-pinout).

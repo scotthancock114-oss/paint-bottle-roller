@@ -145,8 +145,8 @@ export const shots=[
  {n:416,sp:2,fov:28,cam:t=>[sph([0,0,112],32+360*t,20+7*Math.sin(2*PI*t),900),[0,0,112]],ti:'2-level paint roller',tx:'12 bottles, one motor, built from old Ender 3 parts'},
  {n:300,sp:2,fov:14,cam:mv([[0,0,118],0,4,1560],[[0,0,118],8,7,1560]),ti:'The two ends rise and fall in turn',tx:'No centre pivot. Both levels always move together.',tilt:1},
  {n:330,sp:1,fov:28,ghost:.13,cam:mv([[0,0,30],26,24,540],[[0,0,30],-26,30,540]),ti:'Inside the base',tx:'A worm on the upright shaft turns two cranks, set half a turn apart'},
- {n:210,sp:.15,fov:28,ghost:.1,hideLv:1,cam:mv([[0,48,20],150,34,290],[[0,48,20],196,30,270]),ti:'One motor drives everything',tx:'Two printed gears turn the upright shaft. The shaft is an Ender lead screw.'},
- {n:300,sp:1,fov:28,gbox:.16,hideBt:1,cam:mv([[-12,25,112],150,34,250],[[-12,25,112],200,40,230]),ti:'At each level',tx:'A worm on the shaft turns one roller, and small gears pass it to two more (bottles removed)'},
+ {n:210,sp:.15,fov:28,ghost:.1,hideLv:1,cam:mv([[17,48,20],150,34,290],[[17,48,20],196,30,270]),ti:'One motor drives everything',tx:'Two printed gears turn the upright shaft. The shaft is an Ender lead screw.'},
+ {n:300,sp:1,fov:28,gbox:.16,hideBt:1,cam:mv([[0,25,112],150,34,250],[[0,25,112],200,40,230]),ti:'At each level',tx:'A worm on the shaft turns one roller, and small gears pass it to two more (bottles removed)'},
  {n:240,sp:2,fov:28,cam:mv([[60,0,112],48,12,620],[[60,0,112],80,16,560]),ti:'Ender extrusion uprights',tx:'Each level pivots on four bolts and bearings, held by T-nuts at the height you want'},
  {n:240,sp:1,fov:28,cam:mv([[-20,-25,112],-10,36,360],[[35,-25,112],20,32,330]),ti:'Rollers',tx:'Each roller prints in one piece. Three O-rings grip each bottle, and the rollers lift out for cleaning'}];
 let f0=0;let t0=0;for(const s of shots){s.f0=f0;s.t0=t0;f0+=s.n;t0+=s.n/30*s.sp;}
