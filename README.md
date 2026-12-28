@@ -87,7 +87,7 @@ The orange printed frames hold the extrusion. Each deck corner turns on a bolt a
 
 ![The 2-level version with the Ender 3 screen on the front](render/with-display.png)
 
-If you have a stock Ender 3 screen, print one extra part, [`display_stand`](cad/stl/display_stand.stl). It holds the bare screen board and its knob, so the Ender's metal bracket is not used. Four M3 screws hold the board, and the holder hangs on two screw heads on the front of the base. It adds 105 mm at the front and about 90 g of filament. Every base has the two screw holes for it, so you can add it later. Without it, the display just sits beside the machine.
+If you have a stock Ender 3 screen, print one extra part, [`display_stand`](cad/stl/display_stand.stl). It holds the bare screen board and its knob, so the Ender's metal bracket is not used. Four M3 screws hold the board, and the holder hooks into two slots in the front of the base. It adds 69 mm at the front and about 65 g of filament. Every base has the two slots, so you can add it later. Without it, the display just sits beside the machine.
 
 ## Build it
 

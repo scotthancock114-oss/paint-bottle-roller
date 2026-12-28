@@ -10,8 +10,8 @@
 // by T-nuts. The crankshaft carries one of its arms and drops into open towers that
 // the lid closes. The Ender control board stays in its own case beside the machine.
 //
-// Designed for FDM: thick solid sections, wide flat faces on the bed, 45 degree
-// chamfers and gussets, no supports. Largest part 241 x 187 mm (256 mm bed).
+// Designed for FDM: thick solid sections, wide flat faces on the bed, chamfered
+// edges, 45 degree gussets, no supports. Largest part 241 x 187 mm (256 mm bed).
 //
 // Every part is modelled in its assembled position in one global frame, and
 // print_part() turns it onto the print bed.
@@ -159,10 +159,10 @@ module zcyl(x, y, z0, z1, d, fn=64)
 module hexagon(af, h) cylinder(d=af/cos(30), h=h, $fn=6);
 
 // ----------------------------------------------------------------- chamfers
-// The outer edges have 45 degree chamfers. A chamfer on a
-// bed-facing edge is a 45 degree overhang, so it prints cleanly and also acts
-// as elephant-foot relief. Fit faces, bearing seats, bores and lap faces are
-// left sharp.
+// Every outer edge has a 45 degree chamfer, about 1 mm, and openings have a small one.
+// A chamfer on a bed-facing edge is a 45 degree overhang, so it prints cleanly and also
+// acts as elephant-foot relief. Only the bearing seats, screw holes and tooth flanks are
+// left sharp. fit_test is a gauge, so it has none.
 bed_relief = 0.4;   // extra 45 degree relief on every bed edge (2 layers at 0.2 mm)
 
 // Box with all 12 edges chamfered by c.
@@ -178,6 +178,17 @@ module tbox(x0, x1, y0, y1, z0, z1, c)
         box(x0, x1, y0, y1, z0, z1-c);
         box(x0+c, x1-c, y0+c, y1-c, z0, z1);
     }
+// Post: top and upright edges chamfered, foot left square. f as in cbar_z.
+module post(x0, x1, y0, y1, z0, z1, c, f=[1,1,1,1])
+    hull() {
+        cbar_z(x0, x1, y0, y1, z0, z1-c, c, f);
+        box(x0+(f[0]||f[3] ? c : 0), x1-(f[1]||f[2] ? c : 0), y0+(f[0]||f[1] ? c : 0), y1-(f[2]||f[3] ? c : 0), z0, z1);
+    }
+// Disc along Z, chamfered by c0 at the bottom and c1 at the top
+module czcyl(z0, z1, d, c0, c1, fn=96) rotate_extrude($fn=fn)
+    polygon([[0,z0], [d/2-c0,z0], [d/2,z0+c0], [d/2,z1-c1], [d/2-c1,z1], [0,z1]]);
+module bore_cham(z, d, dir, c=0.5)             // funnel at the mouth of a bore; dir = +1 if the part is above z
+    translate([0, 0, z]) scale([1, 1, dir]) translate([0, 0, -0.01]) cylinder(d1=d+2*c, d2=d, h=c, $fn=48);
 // Rounded box (vertical corner radius r) with a cb chamfer round the bottom
 // edge and a ct chamfer round the top edge.
 module crbox(x0, x1, y0, y1, z0, z1, r, cb, ct)
@@ -259,17 +270,18 @@ lid_posts = [for (x = [-62,62], y = [-1,1]) [x, y*(wb-8.5)]];
 
 // Optional Ender 3 screen on the front: the bare board with its knob, without the Ender's metal bracket. Board sizes are
 // from Creality's published lcd.step. Face axes: x, v up the slope, w out of the face, with zero at the middle of the
-// board's back. The base always has the two screw bosses, so the screen can be added later.
-disp_a    = 40;                        // slope of the face
-disp_o    = [58, 31];                  // that zero: distance in front of the base, height above the table frame
+// board's back. Every base has the two slots the holder hooks into, so the screen can be added later.
+disp_a    = 70;                        // slope of the face: 90 is upright. Steeper is shallower but taller
+disp_o    = [38, 38];                  // that zero: distance in front of the base, height above the table frame
 disp_z    = -5;                        // lower edge of the holder, 1 mm above the table on 6 mm feet
-disp_w    = 50.5;                      // half width of the holder. The board is 93 x 87
-disp_v    = [-49, 46];                 // lower and upper edge of the face
+disp_w    = 50;                        // half width of the holder. The board is 93 x 87
+disp_t    = 3;                         // its walls
+disp_top  = 46.5;                      // its top, above that zero
 disp_f    = 15;                        // front of the face. The glass is at 14.6
 disp_hole = [43.95, -23.95, 40.95];    // the board's four 3.1 mm holes: +-x, v, v
 disp_win  = [-39.9, 39.5, -17.7, 34.7];// window: the screen's metal frame (78 x 51) + 0.7 all round
 disp_knob = [31.1, -33.5];             // knob shaft
-disp_fix  = [[-38, 50], [42, 50]];     // the holder hangs on two M3 x 12 screws in the base (X, z above the table frame)
+disp_slot = [36, 50.8];                // the hooks' slots in the front wall (z)
 sw_z = [brg_lo + b608[1] + 0.2, brg_hi - 0.1];  sw_grub_z = 21.7;   // shaft_worm's ends, and its grub screws
 
 module base() difference() {
@@ -277,13 +289,16 @@ module base() difference() {
         difference() {
             crbox(-hb, hb, -wb, wb, 0, base_h, 6, 1.5, 1);
             rbox(-hb+wall, hb-wall, -wb+wall, wb-wall, floor_t, base_h+1, 3);
+            hull() { rbox(-hb+wall, hb-wall, -wb+wall, wb-wall, base_h-0.8, base_h, 3);  rbox(-hb+wall-1, hb-wall+1, -wb+wall-1, wb-wall+1, base_h+0.2, base_h+1, 4); }
         }
         for (mx = [0,1], my = [0,1]) mirror([mx,0,0]) mirror([0,my,0]) difference() {   // corner guides
-            crbox(lift_x-fl_out, hb, lift_y+2, wb, 0, guide_top, 3, 0, 1);
+            crbox(lift_x-fl_out, hb, lift_y+2, wb, 0, guide_top, 3, 1.5, 1);
             box(lift_x-fl_in, lift_x+fl_in, 0, back_y0, floor_t, guide_top+1);
+            hull() { box(lift_x-fl_in, lift_x+fl_in, 0, back_y0, guide_top-1, guide_top);  box(lift_x-fl_in-1.2, lift_x+fl_in+1.2, 0, back_y0+1.2, guide_top+0.2, guide_top+1); }
+            for (a = [-1,1]) cham_z(floor_t+7, guide_top+1, lift_x+a*fl_in, lift_y+2, a, 1, 1);
         }
         for (s = [-1,1]) hull() {                                          // crank towers
-            box(s*(tower_x-4), s*(tower_x+4), crank_y-18, crank_y+18, 0, crank_z+13);
+            post(min(s*(tower_x-4), s*(tower_x+4)), max(s*(tower_x-4), s*(tower_x+4)), crank_y-18, crank_y+18, 0, crank_z+13, 1);
             box(s*(tower_x-4), s*(tower_x+4), crank_y-28, crank_y+18, 0, 4);
         }
         zcyl(shaft[0], shaft[1], 0, brg_lo+b608[1]-0.7, 30);
@@ -292,22 +307,19 @@ module base() difference() {
         }
         if (board_bay) for (x = [pcb[0]+3, pcb[1]-3], y = [pcb[2]+3, pcb[3]-3]) zcyl(x, y, 0, floor_t+3, 8);
         hull() {                                                           // home switch post
-            box(lift_x-28, lift_x-22, crank_y-44, crank_y-30, 0, 48);
+            post(lift_x-28, lift_x-22, crank_y-44, crank_y-30, 0, 48, 1);
             box(lift_x-28, lift_x-22, crank_y-48, crank_y-26, 0, 4);
         }
         for (p = feet) zcyl(p[0], p[1], 0, foot_pocket + 2, foot_d + 5, 96);
         for (p = lid_posts) hull() {                                       // hang off the walls, off the floor
-            box(p[0]-4, p[0]+4, p[1] - (p[1] < 0 ? 5 : 4.5), p[1] + (p[1] < 0 ? 4.5 : 5), 30, shell_h);
+            cbar_z(p[0]-4, p[0]+4, p[1] - (p[1] < 0 ? 5 : 4.5), p[1] + (p[1] < 0 ? 4.5 : 5), 30, shell_h, 1, p[1] < 0 ? [0,0,1,1] : [1,1,0,0]);
             box(p[0]-4, p[0]+4, p[1] < 0 ? -wb+wall+0.1 : wb-wall-0.1, p[1] < 0 ? -wb+wall-0.5 : wb-wall+0.5, 19, 31);
-        }
-        for (p = disp_fix) hull() {                                        // screw bosses for the optional display
-            box(p[0]-5, p[0]+5, -wb+wall-0.5, -wb+10, p[1]-6, shell_h);
-            box(p[0]-5, p[0]+5, -wb+wall-0.5, -wb+wall+0.1, p[1]-13, shell_h);
         }
     }
     for (s = [-1,1]) {
         hull() for (z = [0, 40]) xcyl(s*(tower_x-5), s*(tower_x+5), crank_y, crank_z+z, 12);       // open at the top: the crankshaft drops in
         hull() for (z = [0, 40]) xcyl(s*(tower_x+4.1), s*(tower_x+4-b608[1]-0.1), crank_y, crank_z+z, b608[0]+fit_brg+0.1);
+        hull() for (d = [0,1.5]) box(s*(tower_x-5), s*(tower_x+4.1), crank_y-6.5-d, crank_y+6.5+d, crank_z+12+d, crank_z+12.5+d);      // lead-in
         for (b = [-1,1]) box(s*(lift_x-fl_in), s*(lift_x+fl_in), b*50, b*(lift_y+3), floor_t, 10);
     }
     translate([shaft[0], shaft[1], brg_lo]) cylinder(d=b608[0]+fit_brg, h=20);
@@ -315,7 +327,11 @@ module base() difference() {
         zcyl(motor_xy[0]+a*15.5, motor_xy[1]+b*15.5, -1, motor_z+1, m3_clr, 24);
         zcyl(motor_xy[0]+a*15.5, motor_xy[1]+b*15.5, -1, 3, 6.5, 24);
     }
-    for (p = disp_fix) ycyl(p[0], -wb-1, -wb+9, p[1], m3_tap, 24);             // blind, from the front
+    for (s = [-1,1]) hull() {                                              // slots for the optional screen holder's hooks
+        x = s*(disp_w - disp_t/2);  w = disp_t/2 + 0.35;
+        box(x-w, x+w, -wb+0.8, -wb+wall+1, disp_slot[0], disp_slot[1]);
+        box(x-w-0.8, x+w+0.8, -wb-0.01, -wb, disp_slot[0]-0.8, disp_slot[1]+0.8);
+    }
     zcyl(motor_xy[0], motor_xy[1], -1, floor_t+1, 16);
     if (board_bay) for (x = [pcb[0]+3, pcb[1]-3], y = [pcb[2]+3, pcb[3]-3]) zcyl(x, y, 1, 20, m3_tap, 24);
     if (mix_button) ycyl(mix_x, -wb-1, -wb+wall+1, 30, 12.3);
@@ -323,6 +339,7 @@ module base() difference() {
     if (board_bay) for (x = [port[0], 2]) translate([x, -wb-1, 0]) rotate([90,0,0]) mirror([0,0,1]) linear_extrude(wall+2)   // two windows, 30 mm bridges
         polygon([[0,port[2]], [48,port[2]], [48,port[3]], [39,port[3]+9], [9,port[3]+9], [0,port[3]]]);
     box(jack_x-10, jack_x+10, wb-wall-1, wb+1, 16, 27);
+    hull() { box(jack_x-10, jack_x+10, wb-1, wb, 16, 27);  box(jack_x-11, jack_x+11, wb, wb+1, 15, 28); }
     ycyl(shaft[0], wb-wall-1, wb+1, sw_grub_z, 8);
     for (z = [34, 42]) hull() for (y = [crank_y-42, crank_y-32]) xcyl(lift_x-29, lift_x-21, y, z, 3.2, 24);
     for (p = lid_posts) zcyl(p[0], p[1], shell_h-14, shell_h+1, m3_tap, 24);
@@ -331,7 +348,7 @@ module base() difference() {
 module base_lid() difference() {
     union() {
         crbox(-lid_x, lid_x-0.5, -wb+wall+0.4, wb-wall-0.4, shell_h, base_h, 3, 0.4, 1);
-        for (s = [-1,1]) box(s*(tower_x+4-b608[1]+0.2), s*(lid_x-0.5), crank_y-10.7, crank_y+10.7, crank_z+4, shell_h+1);   // hold the crankshaft bearings down
+        for (s = [-1,1]) cbox(min(s*(tower_x+4-b608[1]+0.2), s*(lid_x-0.5)), max(s*(tower_x+4-b608[1]+0.2), s*(lid_x-0.5)), crank_y-10.7, crank_y+10.7, crank_z+4, shell_h+2, 0.8);   // hold the crankshaft bearings down
     }
     for (s = [-1,1]) xcyl(s*(tower_x-5), s*(lid_x+1), crank_y, crank_z, b608[0]+0.2);
 
@@ -360,14 +377,14 @@ module arm_body(s) difference() {
         xcyl(tower_x+3.9, lift_x-20.9, 0, 0, 11.5);                              // race boss
         if (s > 0) hull() {                                                   // home flag
             xcyl(lift_x-21, lift_x-9, 0, 0, 10);
-            box(lift_x-21, lift_x-9, -3, 3, -28.6, -24.6);
+            cbox(lift_x-21, lift_x-9, -3, 3, -28.6, -24.6, 1);
         }
     }
     xcyl(lift_x-25, lift_x, crank_r, 0, m5_clr, 32);
     xcyl(lift_x-25, lift_x-16, crank_r, 0, 11, 48);                           // flat seat for the bolt head, clear of the bearing tower
 }
 module crank_shaft_local() union() {
-    rotate([flat_a+90,0,0]) translate([-crank_l/2,0,0]) d_rod(rod_d, crank_l-1);
+    rotate([flat_a+90,0,0]) translate([-crank_l/2,0,0]) { translate([0.6,0,0]) d_rod(rod_d, crank_l-1.6);  hull() { translate([0.6,0,0]) d_rod(rod_d, 0.1);  rotate([90,0,90]) linear_extrude(0.1) offset(delta=-0.6) d_shape(rod_d); } }
     difference() {
         arm_body(1);
         rotate([flat_a+90,0,0]) box(0, 200, -50, 50, -50, -rod_d/2*cos(45));    // cut flush with the shaft's flat
@@ -418,10 +435,11 @@ module worm_wheel_x(n, w, bl, lead)
 wheel_w = 10;
 module crank_wheel_local() difference() {
     union() {
-        translate([0, 0, wheel_w/2]) rotate([0,-90,0]) worm_wheel_x(wheel_n, wheel_w, bw_bl, worm_lead(bw_r, 1));
-        translate([0, 0, wheel_w-0.01]) cylinder(d=17, h=7.5);
+        intersection() { translate([0, 0, wheel_w/2]) rotate([0,-90,0]) worm_wheel_x(wheel_n, wheel_w, bw_bl, worm_lead(bw_r, 1));  czcyl(0, wheel_w, 2*wheel_r+1.8*worm_m+0.1, 0.6, 0.6); }
+        translate([0, 0, wheel_w-0.01]) czcyl(0, 7.5, 17, 0, 1);
     }
     rotate(-flat_a) d_bore(20);
+    bore_cham(0, rod_d, 1);  bore_cham(wheel_w+7.49, rod_d, -1);
     translate([0, 0, wheel_w+3.75]) rotate([-90,0,0]) cylinder(d=m3_tap, h=20, $fn=24);   // grub, stops it sliding along
 }
 module crank_wheel(phi=0) translate([shaft[0]-wheel_w/2, crank_y, crank_z]) rotate([phi+180,0,0]) rotate([0,90,0]) crank_wheel_local();   // +180 lines its keyed bore up with the arms'
@@ -432,7 +450,7 @@ module shaft_worm() difference() {
     union() {
         zcyl(0, 0, sw_z[0], sw_z[1], 11);                                 // bearing bosses
         difference() {
-            translate([0,0,sw_z[0]]) gear(spur_n[1], 1, spur_z[1]-sw_z[0], 20, 0.3);
+            intersection() { translate([0,0,sw_z[0]]) gear(spur_n[1], 1, spur_z[1]-sw_z[0], 20, 0.3);  czcyl(sw_z[0], spur_z[1], spur_n[1]+1.9, 0.6, 0.6); }
             translate([0,0,sw_z[0]-1]) cylinder(d=24, h=1.6);
         }
         translate([0,0,spur_z[0]]) cylinder(r=bw_r-1.2*worm_m-0.2, h=sw_z[1]-0.6-spur_z[0]);
@@ -444,10 +462,11 @@ module shaft_worm() difference() {
 // Motor gear, 33T. The hub hangs below the teeth; prints teeth down.
 module motor_pinion() difference() {
     union() {
-        translate([0,0,spur_z[0]]) gear(spur_n[0], 1, spur_z[1]-spur_z[0], 20, 0.3);
-        zcyl(0, 0, 1.5, spur_z[0]+0.01, 14);
+        intersection() { translate([0,0,spur_z[0]]) gear(spur_n[0], 1, spur_z[1]-spur_z[0], 20, 0.3);  czcyl(spur_z[0], spur_z[1], spur_n[0]+1.9, 0.6, 0.6); }
+        czcyl(1.5, spur_z[0]+0.01, 14, 1, 0);
     }
     translate([0,0,-1]) cylinder(d=bore, h=30, $fn=32);
+    bore_cham(1.5, bore, 1);  bore_cham(spur_z[1], bore, -1);
     translate([0,0,5]) rotate([0,90,0]) cylinder(d=m3_tap, h=20, $fn=24);
 }
 
@@ -479,16 +498,21 @@ module frame(s, z_off=0) translate([0,0,z_off]) difference() {
     union() {
         cbox(min(s*beam_x0, s*beam_x1), max(s*beam_x0, s*beam_x1), -(lift_y+1), lift_y+1, zb, beam_top, 1);
         for (sy = [-1,1]) translate([s*lift_x, sy*ext_y, 0]) {
-            cbar_z(-sock/2, sock/2, -sock/2, sock/2, zb, zt, 1);
+            cbox(-sock/2, sock/2, -sock/2, sock/2, zb, zt, 1);
             hull() {                                                      // boss for the locking screw
-                box(-7, 7, -sy*(sock/2+4), -sy*(sock/2-1), 64, 76);
+                cbox(-7, 7, min(-sy*(sock/2+4), -sy*(sock/2-2)), max(-sy*(sock/2+4), -sy*(sock/2-2)), 64, 76, 1);
                 box(-7, 7, -sy*(sock/2-0.5), -sy*(sock/2-1), 60, 80);
             }
         }
     }
     box(s*lift_x-20, s*lift_x+20, crank_y-(crank_r+slot_h/2), crank_y+crank_r+slot_h/2, crank_z-slot_h/2, crank_z+slot_h/2);
+    for (x = [beam_x0, beam_x1]) hull() for (d = [0, 1]) {                 // the slot's edges
+        xf = s*(x + (x == beam_x0 ? 1 : -1)*(0.8-d));
+        box(xf-0.01, xf+0.01, crank_y-(crank_r+slot_h/2)-d, crank_y+crank_r+slot_h/2+d, crank_z-slot_h/2-d, crank_z+slot_h/2+d);
+    }
     for (sy = [-1,1]) translate([s*lift_x, sy*ext_y, 0]) {
         box(-(ext+fit_ext)/2, (ext+fit_ext)/2, -(ext+fit_ext)/2, (ext+fit_ext)/2, zb+3, zt+1);
+        hull() for (d = [0, 1]) box(-(ext+fit_ext)/2-d, (ext+fit_ext)/2+d, -(ext+fit_ext)/2-d, (ext+fit_ext)/2+d, zt-0.9+d, zt-0.89+d);   // lead-in
         ycyl(0, 0, -sy*30, 70, m4_tap, 24);
     }
 }
@@ -510,8 +534,8 @@ module pivot_block(s, sy) {
     intersection() {
         hull() {
             cbox(min(s*x0,s*x1), max(s*x0,s*x1), min(sy*yi,sy*piv_y1), max(sy*yi,sy*piv_y1), piv_bot, piv_top, 1);
-            box(s*x0, s*x1, sy*yi, sy*hy, piv_bot - (piv_y1-hy), piv_bot);
-            box(s*x_in, s*hx, sy*yi, sy*hy, piv_bot - (piv_y1-hy) - (x_in-x0), piv_bot);
+            box(s*(x0+1), s*(x1-1), sy*(yi+1), sy*hy, piv_bot - (piv_y1-hy), piv_bot);
+            box(s*x_in, s*hx, sy*(yi+1), sy*hy, piv_bot - (piv_y1-hy) - (x_in-x0), piv_bot);
         }
         box(-200, 200, -100, 100, 0, 100);
     }
@@ -532,22 +556,39 @@ module deck() {
                     for (sy = [-1,1]) cham_z(-1, plate_top+1, s*hx, sy*hy, -s, -sy, 2);
                 }
                 cham_x(-hx-1, hx+1, -hy, 0, 1, 1, 1);
-                cham_x(-x_in, x_in, -hy, lip_h, 1, -1, 1);
+                cham_x(-x_in, x_in, -hy, lip_h, 1, -1, 1);  cham_x(-x_in, x_in, -hy+5, lip_h, -1, -1, 1);
+                cham_x(-hx-1, hx+1, hy, 0, -1, 1, 1);
+                cham_x(-x_in, x_in, hy, wall_h, -1, -1, 1);  cham_x(-x_in, x_in, hy-4.3, wall_h, 1, -1, 1);
+                for (s = [-1,1]) cham_y(-hy-1, hy+1, s*x_in, plate_top, s, -1, 1);
             }
             for (s = [-1,1], sy = [-1,1]) pivot_block(s, sy);
             for (y = valley_ys) {                                           // bottle stops. Two of them also carry the idlers' screws
-                box(-post_t/2, post_t/2, y-post_w/2, y+post_w/2, 0, post_h);
+                post(-post_t/2, post_t/2, y-post_w/2, y+post_w/2, 0, post_h, 1);
                 for (s = [-1,1]) {
                     dome(s*post_t/2, y, bottle_z, s);
-                    gusset_xz(s*(post_t/2-0.01), deck_floor-0.01, s*7, 12, y-post_w/2, y+post_w/2);
+                    hull() { gusset_xz(s*(post_t/2-1), deck_floor-0.01, s*8, 13.7, y-post_w/2+1, y+post_w/2-1);  gusset_xz(s*(post_t/2-1), deck_floor-0.01, s*7, 12, y-post_w/2, y+post_w/2); }
                 }
             }
-            cbar_z(shaft[0]-tun_x-tun_t, shaft[0]+tun_x+tun_t, hy-4.3, tun_y1+tun_t, 0, tun_h, 2, [0,0,1,1]);
+            hull() for (d = [0, 1]) {
+                cbar_z(shaft[0]-tun_x-tun_t+d, shaft[0]+tun_x+tun_t-d, hy-3.8, tun_y1+tun_t-d, 1-d, tun_h-1+d, 2, [0,0,1,1]);
+            }
+        }
+        for (a = [-1,1]) {                                                  // the tunnel's edges
+            cham_z(wall_h, tun_h+1, shaft[0]+a*(tun_x+tun_t), hy-3.8, -a, 1, 1);  cham_z(wall_h, tun_h+1, shaft[0]+a*tun_x, hy-3.8, a, 1, 1);
+            cham_z(deck_floor, wall_h+1, shaft[0]+a*tun_x, hy-4.3, a, 1, 1);
+        }
+        cham_x(shaft[0]-tun_x-tun_t-1, shaft[0]+tun_x+tun_t+1, hy-3.8, tun_h, 1, -1, 1);
+        hull() for (d = [0, 1]) box(shaft[0]-tun_x-d, shaft[0]+tun_x+d, 60, tun_y1+d, tun_h-1+d, tun_h-0.9+d);
+        hull() for (d = [0, 1]) box(shaft[0]-tun_x-d, shaft[0]+tun_x+d, 50, 61, tun_h-1+d, tun_h-0.9+d);
+        for (y = [0, 29]) {                                                 // the edges of the idlers' slots
+            hull() for (d = [0, 0.8]) box(-idl_slot/2-d, idl_slot/2+d, y-10, y+10, post_h-0.8+d, post_h-0.7+d);
+            for (a = [-1,1], b = [-1,1]) cham_z(deck_floor, post_h+1, a*idl_slot/2, y+b*post_w/2, a, -b, 0.8);
         }
         for (s = [-1,1], y = roller_ys) {                                   // roller bearings: round seat, slot above it
             w = b608[0] - fit_snap;  xa = s*(x_in-1);  xb = s*(x_in+b608[1]+0.1);
             xcyl(xa, xb, y, roller_z, b608[0]+fit_brg);
             box(xa, xb, y-w/2, y+w/2, roller_z, 60);
+            hull() { box(s*(x_in-0.1), s*x_in, y-w/2-0.6, y+w/2+0.6, roller_z+4, 60);  box(s*x_in, s*(x_in+0.6), y-w/2, y+w/2, roller_z+4, 60); }
             hull() { box(xa, xb, y-w/2, y+w/2, plate_top-2, 60);  box(xa, xb, y-w/2-1.5, y+w/2+1.5, plate_top, 60); }   // lead-in
         }
         for (s = [-1,1], sy = [-1,1]) hull() for (d = s > 0 ? [-0.4, piv_run] : [0]) {
@@ -569,7 +610,7 @@ lw_hub = 11;
 module level_worm() rotate([180,0,0]) difference() {
     union() {
         worm(lw_r, lw_n, lw_len, lw_bl);
-        zcyl(0, 0, lw_len/2-0.01, lw_len/2+lw_hub, 15);
+        czcyl(lw_len/2-0.01, lw_len/2+lw_hub, 15, 0, 1);
         translate([0,0,lw_len/2-2]) cylinder(r1=lw_r-1.2*worm_m, r2=7.5, h=2);
     }
     translate([0,0,-20]) cylinder(d=shaft_bore, h=60);
@@ -613,11 +654,11 @@ module roller() difference() {
     }
     for (x = groove_x) ring_groove(x);
 }
-module bushing() difference() { cylinder(d=b608[0]-0.1, h=b608[1]);  translate([0,0,-1]) cylinder(d=8.3, h=9); }   // stands in for a 608
+module bushing() difference() { czcyl(0, b608[1], b608[0]-0.1, 0.5, 0.5);  translate([0,0,-1]) cylinder(d=8.3, h=9);  bore_cham(0, 8.3, 1);  bore_cham(b608[1], 8.3, -1); }   // stands in for a 608
 // Idler between two rollers, 11 teeth. It turns on an M4 x 16 screw in a slot in a centre stop.
 idl_lead = atan(tan(worm_lead(lw_r, lw_n) + rg_twist)*idl_n/rg_n);   // same helix as the roller gears, other hand
 module link_idler() difference() {
-    union() { translate([0,0,idl_w/2]) rotate([0,-90,0]) worm_wheel_x(idl_n, idl_w, idl_bl, -idl_lead);  translate([0,0,-0.4]) cylinder(d=8, h=1); }
+    union() { intersection() { translate([0,0,idl_w/2]) rotate([0,-90,0]) worm_wheel_x(idl_n, idl_w, idl_bl, -idl_lead);  czcyl(0, idl_w, (idl_n+1.8)*worm_m+0.1, 0.5, 0.5); }  translate([0,0,-0.4]) cylinder(d=8, h=1); }
     translate([0,0,-1]) cylinder(d=4.3, h=20, $fn=32);
 }
 
@@ -686,23 +727,40 @@ module fit_test() {
 
 // ============================================================ OPTIONAL DISPLAY
 // A one-piece holder for the bare Ender 3 / Ender 3 Pro screen board. Four M3 screws from behind hold the board on posts.
-// It is open below and behind, and hangs on two screw heads on the front of the base. Printed face down.
+// It is open below and behind. A hook on each side wall drops into a slot in the front of the base. Printed face down.
 function disp_p(v, w) = [v*cos(disp_a) - w*sin(disp_a), v*sin(disp_a) + w*cos(disp_a)];
 module disp_frame() translate([0, -wb - disp_o[0], disp_o[1]]) children();
 module disp_face() disp_frame() rotate([disp_a,0,0]) children();           // x, v, w
-module disp_prism(x, pts) translate([-x, 0, 0]) rotate([90,0,90]) linear_extrude(2*x) polygon(pts);
+module yz(x0, x1) translate([x0,0,0]) rotate([90,0,90]) linear_extrude(x1-x0) children();
+module disp_side() {                                                       // side view, in the frame of disp_frame()
+    lo = disp_z - disp_o[1];
+    function on(z, w) = -w/sin(disp_a) + z/tan(disp_a);                    // y of the plane w, at height z
+    polygon([[on(lo, disp_f), lo], [on(disp_top, disp_f), disp_top], [disp_o[0]-9.5, disp_top], [disp_o[0], disp_top-9.5], [disp_o[0], lo]]);
+}
+module cut_corners(c) offset(delta=c, chamfer=true) offset(delta=-c) children();
+module hook_part(k, z) {                                                   // side view, y from the front of the base
+    // The prong's inner face is a 45 degree overhang on the bed, and wedges on the wall.
+    if (k == 0) polygon([[-6, z], [wall+5.6, z], [wall+5.6, z+6.5], [wall+4.1, z+8], [-6, z+8]]);
+    else polygon([[wall-0.15 - 2*tan(disp_a-45), z+2], [wall-0.15 + 6*tan(disp_a-45), z-6], [wall+4.6, z-6], [wall+5.6, z-5], [wall+5.6, z+6.5], [wall-0.15 - 2*tan(disp_a-45), z+6.5]]);
+}
 module display_stand() {
-    t = 3.2;  back = 2.8;  lo = disp_z - disp_o[1];
-    a = disp_p(disp_v[0], disp_f);  b = disp_p(disp_v[1], disp_f);  c = disp_p(disp_v[1]+60, disp_f-60);   // the top runs at 45 deg to the bed
-    top = b[1] + (c[1]-b[1])*(disp_o[0]-b[0])/(c[0]-b[0]);
+    c = 1.5;  b = disp_w - disp_t;
     difference() {
-        disp_frame() difference() {
-            disp_prism(disp_w, [[a[0],lo], a, b, [disp_o[0],top], [disp_o[0],lo]]);
-            intersection() {                                               // hollow, open below
-                disp_prism(disp_w-t, [[a[0]+t,lo-1], [a[0]+t,60], [disp_o[0]-back,60], [disp_o[0]-back,lo-1]]);
-                rotate([disp_a,0,0]) disp_prism(disp_w, [[-150,-150], [-150,disp_f-3], [disp_v[1]+3-t*sqrt(2),disp_f-3], [disp_v[1]+153-t*sqrt(2),disp_f-153]]);
+        union() {
+            disp_frame() hull() {                                          // every outer edge chamfered
+                yz(-disp_w+c, disp_w-c) cut_corners(c) disp_side();
+                yz(-disp_w, disp_w) offset(delta=-c) disp_side();
             }
-            box(-disp_w+t, disp_w-t, disp_o[0]-back-1, disp_o[0]+1, lo-1, 37-disp_o[1]);     // open behind, below the hooks
+            for (s = [-1,1]) translate([0, -wb, 0]) hook(s);
+        }
+        disp_frame() {
+            yz(-b, b) intersection() {                                     // hollow, open below and behind
+                offset(delta=-disp_t) for (q = [0,-20]) translate([0,q]) { disp_side();  translate([20,0]) intersection() { disp_side();  translate([-100,-100]) square([200, 100+disp_top-9.5]); } }
+                rotate(disp_a) translate([-200,-200]) square([400, 200+disp_f-3]);
+            }
+            hull() for (d = [0, 0.8]) translate([0, 0, disp_z-disp_o[1]+0.8-d]) box(-b-d, b+d, -26, disp_o[0]+9, -0.01, 0);   // inner edges, below and behind
+            hull() for (d = [0, 0.8]) box(-b-d, b+d, disp_o[0]-0.8+d-0.01, disp_o[0]-0.8+d, -60, 30);
+            hull() for (d = [0, 0.8]) box(-disp_w-1, disp_w+1, disp_o[0]-17-d, disp_o[0]+9, -60, disp_z-disp_o[1]+8.8-d);   // ribbon out at either side, against the base
         }
         disp_face() {
             hull() {                                                       // window, wider at the front
@@ -710,19 +768,22 @@ module display_stand() {
                 box(disp_win[0]-1.2, disp_win[1]+1.2, disp_win[2]-1.2, disp_win[3]+1.2, disp_f, disp_f+1);
             }
             zcyl(disp_knob[0], disp_knob[1], disp_f-4, disp_f+1, 10);
-        }
-        for (p = disp_fix) {                                               // keyholes: on over the screw heads, then down
-            ycyl(p[0], -wb-back-1, -wb+1, p[1]-7.5, 6.6, 32);
-            hull() for (z = [p[1]-7.5, p[1]]) ycyl(p[0], -wb-back-1, -wb+1, z, 3.5, 24);
-        }
-        for (s = [-1,1]) translate([0,0,disp_z]) hull() {                  // ribbon out at either side, nothing to thread
-            box(s*(disp_w-6), s*(disp_w+1), -wb-45, -wb-15, -1, 4);
-            box(s*(disp_w-6), s*(disp_w+1), -wb-41, -wb-19, -1, 8);
+            translate([disp_knob[0], disp_knob[1], disp_f-0.8]) cylinder(d1=10, d2=11.8, h=0.9);
         }
     }
-    disp_face() for (x = [-1,1]*disp_hole[0], v = [disp_hole[1], disp_hole[2]]) difference() {
-        zcyl(x, v, 6, disp_f-2, 7);
-        zcyl(x, v, 5, disp_f-1.5, m3_tap, 24);
+    intersection() {
+        disp_face() for (x = [-1,1]*disp_hole[0], v = [disp_hole[1], disp_hole[2]]) difference() {
+            union() { zcyl(x, v, 6, disp_f-2, 7);  translate([x, v, disp_f-4.2]) cylinder(d1=7, d2=9.4, h=1.2); }
+            zcyl(x, v, 5, disp_f-1.5, m3_tap, 24);
+        }
+        disp_frame() yz(-disp_w+c, disp_w-c) offset(delta=-c) disp_side();
+    }
+}
+module hook(s) {                                                           // tab and prong, each with 0.6 mm chamfers
+    x0 = s*(disp_w-disp_t/2) - disp_t/2;  x1 = x0 + disp_t;  z = disp_slot[0] + 0.35;
+    for (k = [0,1]) hull() {
+        yz(x0+0.6, x1-0.6) hook_part(k, z);
+        yz(x0, x1) offset(delta=-0.6) hook_part(k, z);
     }
 }
 // The screen itself, for the assembly view and the clash check only

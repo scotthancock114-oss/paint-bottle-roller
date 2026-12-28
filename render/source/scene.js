@@ -99,7 +99,7 @@ function enderDisplay(p,knob=1){const f=new THREE.Group();p.add(f);
  bx(f,[25,-39.5,1.5],[37,-27.5,8],m.steel);zc(f,31.1,-33.5,8,13,7,m.steel);zc(f,31.1,-33.5,13,25.5,6,m.steel);
  const n=new THREE.Shape();for(let i=0;i<96;i++){const a=i/96*2*PI,r=i%2?11.7:11.2;n[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));}const kg=new THREE.Group();f.add(kg);f.userData.knob=kg;kg.visible=!!knob;add(kg,new THREE.ExtrudeGeometry(n,{depth:11,bevelEnabled:true,bevelSize:.8,bevelThickness:1,bevelSegments:3}),M(0x17191a,{roughness:.6}),31.1,-33.5,17.5);
  return f;}
-const atFace=(g,w=0)=>{g.rotation.x=40*D;g.position.set(0,-151.5-w*Math.sin(40*D),31+w*Math.cos(40*D));return g;};
+const atFace=(g,w=0)=>{g.rotation.x=70*D;g.position.set(0,-131.5-w*Math.sin(70*D),38+w*Math.cos(70*D));return g;};
 // ---- build
 const oring=new THREE.TorusGeometry(6.81,1.31,20,72).rotateY(PI/2);
 const bias=101.5*Math.tan(3*D),LV=+(new URLSearchParams(location.search).get('levels')||2),RY_=[-43.5,-14.5,14.5,43.5];
@@ -109,7 +109,7 @@ const yplane=(p,y)=>{const g=new THREE.Group();g.rotation.z=-PI/2;g.position.y=y
 async function build(){
  const FL=I().set(1,0,0,0, 0,1,0,0, 0,0,-1,0, 0,0,0,1); // mirror, undone by the crankshaft's print turn
  const names={base:I(),base_lid:mul(T(0,0,62),RX(180)),deck:I(),roller:mul(T(-112.5,0,0),RY(90)),crank_shaft:mul(RX(90),FL,RX(200),T(0,0,-2.793)),motor_pinion:mul(T(0,0,17.5),RX(180)),shaft_worm:T(0,0,8.4),level_worm:T(0,0,-22),link_idler:mul(T(4,0,0),RY(-90),T(0,0,8),RX(180)),
-  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90)),display_stand:mul(T(0,-151.5,31),RX(40),RX(180),T(0,0,-15))};
+  frame_cap:mul(T(0,0,35),RY(-90),T(0,0,-114.85)),frame_drive:mul(T(0,0,35),RY(90),T(0,0,-114.85)),crank_arm:mul(RY(90),T(0,0,-92.5)),crank_wheel:mul(RX(180),RY(90)),display_stand:mul(T(0,-131.5,38),RX(70),RX(180),T(0,0,-15))};
  await Promise.all(Object.entries(names).map(async([k,v])=>G[k]=await stl(k,v)));
  const W0=new THREE.Group();scene.add(W0);
  add(W0,G.base,m.base);add(W0,G.base_lid,m.lid);

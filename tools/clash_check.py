@@ -62,7 +62,7 @@ def init():
     f['pinion']=man('motor_pinion',T([MX,MY,17.5])@Rx(180))
     for n in range(3): f[f'lworm{n+1}']=ap(man('level_worm',LW),T([SX,SY,WZ[n]]))
     f['endstop']=bx([79.5,CY-44,28],[88.5,CY-30.1,48])
-    DF=T([0,-151.5,31])@Rx(40)                          # optional: the bare Ender 3 screen on the front, sizes from Creality's lcd.step
+    DF=T([0,-131.5,38])@Rx(70)                          # optional: the bare Ender 3 screen on the front, sizes from Creality's lcd.step
     f['stand']=man('display_stand',DF@Rx(180)@T([0,0,-15]))
     f['display']=ap(bx([-46.5,-43.5,0],[46.5,43.5,1.5])+bx([-46.5,-26.5,4.5],[46.5,43.5,5.95])+bx([-39.2,-17,5.95],[38.8,34,14.6])+bx([-16.5,28.5,-20],[31.5,38.5,0])
                     +bx([2,-41,-10],[15,-28,0])+zcl(31.1,-33.5,1.5,16.5,7)+zcl(31.1,-33.5,16.5,29.5,25),DF)

@@ -25,6 +25,7 @@ Parametric OpenSCAD models of every printed part, with STLs ready to slice.
 - **Frames:** both are the same height now, and mirror images of each other. The bolts set the 3° caps-up bias.
 - **Matching halves:** the rollers have one gear exactly in the middle, used by both the worm and the idlers, and both bottle spaces are 97 mm between the stops. The shaft moved to X = 0. The idlers turn in slots in the centre stops, on screws held at both ends. The base and decks grew 9 mm longer for this.
 - **`level_worm`:** the hub is under the thread, so the back roller can be lifted past it.
+- **Chamfers:** every printed part has 0.5 to 1.5 mm chamfers on its outer edges, slots and pockets. Three things stay sharp on purpose, because a chamfer would spoil the fit: bearing seats, screw holes and the flanks of the gear teeth. `fit_test` is a gauge, so it stays plain too.
 - **Fixed from revision 10:** at full caps-down tilt the level worm just touched the edge of the back roller's link gear, and the idlers overlapped `roller_right` by 0.3 mm.
 
 **Checks.** All STLs are closed solids. With 3 levels, the moving parts, uprights, pivots, bottles, O-rings, bearings and motor were checked against each other every 15° of crank angle, and nothing overlaps. The gears mesh freely, with at least 4.5° of play between level worm and roller. Each roller was also moved straight up out of the deck: only the snap lips touch it. The script is [`tools/clash_check.py`](../tools/clash_check.py). Nothing has been test printed.
@@ -61,7 +62,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 
 | STL | Qty | Notes |
 | --- | --- | --- |
-| `display_stand` | 1 | Holds the bare stock Ender 3 screen board and knob on the front of the base. Face down, 101 × 128 mm and 80 mm tall, about 90 g. Set `show_display = true` in `assembly.scad` to see it |
+| `display_stand` | 1 | Holds the bare stock Ender 3 screen board and knob on the front of the base. Face down, 100 × 104 mm and 62 mm tall, about 65 g. Set `show_display = true` in `assembly.scad` to see it |
 | `bushing` | as needed | Stands in for a 608ZZ if you run short. It adds friction and wears, so use it on the rollers only |
 
 **What `fit_test` checks:** bearing seats at −0.1 / 0 / +0.1 / +0.2 mm (`fit_brg`); keyed holes at +0.05 / 0.15 / 0.25 / 0.35 mm for the piece of crankshaft that prints with it (`fit_d`); M4 screw holes (`m4_tap`); two roller slots to snap a 608ZZ into (`fit_snap`); a deck pivot's seat; the yoke slot (`fit_yoke`); a slice of socket that should slide over an upright (`fit_ext`) and in its guide (`fit_slide`); and the end of a roller, to try a 608ZZ and an O-ring on.
@@ -84,7 +85,7 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25 % gyroid unless noted. Every par
 | M3 × 20 | Motor, up through the base floor | 4 | Ender 3 |
 | M3 × 8 to 12 | Lid (4 countersunk), endstop | 6 | Ender 3 |
 | M3 × 6 grub screw | `shaft_worm` 2, `crank_wheel` 1, `crank_arm` 1, `motor_pinion` 1, `level_worm` 1 per level | 5 + 1 per level | Ender 3 pulleys and coupling |
-| M3 × 12 | Optional screen: 4 for the board, 2 in the base for the holder to hang on | 6 | Ender 3, or your stock |
+| M3 × 12 | Optional screen: its board | 4 | Ender 3, or your stock |
 | Bambu X1C feet, 28 × 9 mm | Base floor pockets | 4 | owned |
 
 The screw lengths are what the parts need. Check them against what your Ender 3 gave you before you start.

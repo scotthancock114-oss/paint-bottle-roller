@@ -11,3 +11,4 @@ s roller-lift-out '{"clean":1,"png":1,"tau":0,"hideBt":1,"lift":48,"view":[[0,-1
 s with-display '{"clean":1,"png":1,"tau":1.2,"disp":1,"view":[[0,-40,104],30,24,820]}' &
 s display-side '{"clean":1,"png":1,"tau":3.46,"disp":1,"view":[[0,-60,110],78,12,820]}' &
 s display-close '{"clean":1,"png":1,"tau":3.46,"disp":1,"view":[[0,-130,40],24,32,430]}' & wait
+for h in 1 0; do s S$h "{\"clean\":1,\"png\":1,\"tau\":0,\"tilt\":0,\"hideBt\":$h,\"view\":[[0,0,125],0,89.9,470]}" 1 & done; wait

@@ -10,4 +10,4 @@ for i in 0-140-4 140-280-4 280-416-4; do PX=960 node shoot.js gif $i; done   # f
 node shoot.js out 0-2336             # every animation frame, 30 a second, if you want a video
 ```
 
-`levels-1-2-3.png` joins `L1`, `L2` and `L3`. `rocking.png` joins `two-ends-up` and `two-ends-down`.
+`levels-1-2-3.png` joins `L1`, `L2` and `L3`. `rocking.png` joins `two-ends-up` and `two-ends-down`. `bottle-spaces.png` joins two views from above. `python3 render/source/join.py stills` makes all three.
